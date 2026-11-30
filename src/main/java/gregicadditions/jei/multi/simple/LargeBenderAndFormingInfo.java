@@ -39,9 +39,8 @@ public class LargeBenderAndFormingInfo extends MultiblockInfoPage {
     public MultiblockShapeInfo getMatchingShapes(int extent) {
         GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
                 .aisle("XXXX", "XXXX", "XXIX");
-        for (int j = 0; j < extent; j++) {
-            builder.aisle("iXXX", "XPMX", "XXIO");
-        }
+                builder.aisle("iXXX", "XPMX", "XXIO");
+                builder.aisle("iXXX", "XPMX", "XXIO");
         return builder.aisle("EXXX", "XSHX", "XXIX")
                 .where('E', ChannelRegistry.ENERGY_INPUT_HATCH,GATileEntities.getEnergyHatch(0, false), EnumFacing.WEST)
                 .where('S', getController(), EnumFacing.WEST)

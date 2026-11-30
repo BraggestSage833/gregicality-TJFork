@@ -34,9 +34,7 @@ public class LargeCuttingInfo extends MultiblockInfoPage {
 
         GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
                 .aisle("EXXXX", "XXX#X", "##X#X");
-        for(int j = 0; j < extent; j++) {
-            builder.aisle("IXXCX", "OXXMX", "##X#X");
-        }
+                builder.aisle("IXXCX", "OXXMX", "##X#X");
         return builder.aisle("iHXXX", "XSX#X", "##X#X")
                 .where('E', ChannelRegistry.ENERGY_INPUT_HATCH,GATileEntities.getEnergyHatch(0, false), EnumFacing.NORTH)
                 .where('S', GATileEntities.LARGE_CUTTING, EnumFacing.WEST)

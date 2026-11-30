@@ -59,7 +59,8 @@ public class TileEntityLargeCanningMachine extends MultiRecipeMapMultiblockContr
     protected BlockPattern createStructurePattern() {
         return FactoryBlockPattern.start()
                 .aisle("XXX", "XXX", "XXX")
-                .aisle("XXX", "XpX", "XXX").setRepeatable(getMinExtent(), getMaxExtent())
+                .aisle("XXX", "XpX", "XXX")
+                .aisle("XXX", "XpX", "XXX")
                 .aisle("PPP", "PSP", "PPP")
                 .setAmountAtLeast('L', 8)
                 .where('S', selfPredicate())

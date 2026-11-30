@@ -55,7 +55,7 @@ public class TileEntityLargeAssembler extends LargeSimpleRecipeMapMultiblockCont
 		return FactoryBlockPattern.start(FRONT, UP, RIGHT)
 				.aisle("XXXX", "XXXX", "XXXX", "XXXX")
 				.aisle("XXXX", "SCRX", "XPPX", "XXXX")
-				.aisle("XXXX", "RCPX", "G#PX", "GGGX").setRepeatable(getMinExtent(), getMaxExtent())
+				//.aisle("XXXX", "RCPX", "G#PX", "GGGX").setRepeatable(getMinExtent(), getMaxExtent())
 				.aisle("XXXX", "XXXX", "XXXX", "XXXX")
 				.setAmountAtLeast('L', 25)
 				.where('S', selfPredicate())

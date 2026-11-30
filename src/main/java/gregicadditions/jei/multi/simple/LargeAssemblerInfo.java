@@ -38,10 +38,6 @@ public class LargeAssemblerInfo extends MultiblockInfoPage {
         MultiblockShapeInfo.Builder builder = MultiblockShapeInfo.builder()
                 .aisle("EOXX", "OXXX", "IXXX", "FXXX")
                 .aisle("MXXX", "SCRX", "XPPX", "XXXX");
-
-        for (int j = 0; j < extent; j++) {
-            builder.aisle("XXXX", "RCPX", "G#PX", "GGGX");
-        }
          return builder.aisle("XXXX", "XXXX", "XXXX", "XXXX")
                 .where('S', GATileEntities.LARGE_ASSEMBLER, EnumFacing.WEST)
                 .where('X', GAMetaBlocks.MUTLIBLOCK_CASING.getState(GAMultiblockCasing.CasingType.LARGE_ASSEMBLER))

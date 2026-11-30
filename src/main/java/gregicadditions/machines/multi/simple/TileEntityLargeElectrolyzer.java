@@ -47,7 +47,7 @@ public class TileEntityLargeElectrolyzer extends LargeSimpleRecipeMapMultiblockC
 	protected BlockPattern createStructurePattern() {
 		return FactoryBlockPattern.start()
 				.aisle("XXCXX", "XXCXX", "XXCXX", "XX#XX")
-				.aisle("XXCXX", "XP#MX", "XXCXX", "X###X").setRepeatable(getMinExtent(),getMaxExtent())
+				.aisle("XXCXX", "XP#MX", "XXCXX", "X###X")
 				.aisle("XXXXX", "XXSXX", "XXCXX", "XX#XX")
 				.setAmountAtLeast('L', 12)
 				.where('S', selfPredicate())

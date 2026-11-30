@@ -48,7 +48,8 @@ public class TileEntityLargeWiremill extends LargeSimpleRecipeMapMultiblockContr
 	protected BlockPattern createStructurePattern() {
 		return FactoryBlockPattern.start()
 				.aisle("XXXXX", "XXXXX", "XXXXX")
-				.aisle("XXXXX", "XMGMX", "XXXXX").setRepeatable(getMinExtent(), getMaxExtent())
+				.aisle("XXXXX", "XMGMX", "XXXXX")
+				.aisle("XXXXX", "XMGMX", "XXXXX")
 				.aisle("XXX##", "XSX##", "XXX##")
 				.setAmountAtLeast('L', 8)
 				.where('S', selfPredicate())
