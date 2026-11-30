@@ -49,7 +49,8 @@ public class TileEntityLargeExtruder extends LargeSimpleRecipeMapMultiblockContr
 	protected BlockPattern createStructurePattern() {
 		return FactoryBlockPattern.start()
 				.aisle("XXXX", "XXXX", "XXX#")
-				.aisle("XXXX", "XCPX", "XXX#").setRepeatable(getMinExtent(), getMaxExtent())
+				.aisle("XXXX", "XCPX", "XXX#")
+				.aisle("XXXX", "XCPX", "XXX#")
 				.aisle("XXXX", "XSXX", "XXX#")
 				.setAmountAtLeast('L', 9)
 				.where('S', selfPredicate())

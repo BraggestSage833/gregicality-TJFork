@@ -162,6 +162,12 @@ public class FreedomWrenchBehaviour implements IItemBehaviour {
             mte.setFrontFacing(facing);
             player.sendMessage(new TextComponentTranslation("metaitem.freedom_wrench.facing", facing));
         }
+        if((facing == EnumFacing.UP || facing == EnumFacing.DOWN) && mte instanceof MultiblockControllerBase){
+            ((MultiblockControllerBase)mte).setUseAsync(false);
+        }
+        else if(mte instanceof MultiblockControllerBase){
+            ((MultiblockControllerBase)mte).setUseAsync(true);
+        }
     }
 
     private void rotateSpin(MetaTileEntity mte, EntityPlayer player, World world, EnumFacing facing) {
@@ -182,6 +188,12 @@ public class FreedomWrenchBehaviour implements IItemBehaviour {
 
         } else {
             player.sendMessage(new TextComponentTranslation(TRANSLATION_KEY_SPIN, next));
+        }
+        if(mte instanceof MultiblockControllerBase && next !=EnumFacing.NORTH && (facing != EnumFacing.DOWN && facing != EnumFacing.UP) ){
+            ((MultiblockControllerBase)mte).setUseAsync(false);
+        }
+        else if(mte instanceof MultiblockControllerBase && (facing != EnumFacing.DOWN && facing != EnumFacing.UP)){
+            ((MultiblockControllerBase)mte).setUseAsync(true);
         }
     }
 

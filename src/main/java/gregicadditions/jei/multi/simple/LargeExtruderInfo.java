@@ -34,9 +34,9 @@ public class LargeExtruderInfo extends MultiblockInfoPage {
 	public MultiblockShapeInfo getMatchingShapes(int extent) {
 		GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
 				.aisle("XXXX", "XXXX", "XXX#");
-		for (int j = 0; j < extent; j++) {
+
 			builder.aisle("IXXX", "XCPX", "OXX#");
-		}
+			builder.aisle("IXXX", "XCPX", "OXX#");
 		return builder.aisle("EHXX", "XSXX", "XXX#")
 				.where('E', ChannelRegistry.ENERGY_INPUT_HATCH,GATileEntities.getEnergyHatch(0, false), EnumFacing.NORTH)
 				.where('S', GATileEntities.LARGE_EXTRUDER, EnumFacing.WEST)

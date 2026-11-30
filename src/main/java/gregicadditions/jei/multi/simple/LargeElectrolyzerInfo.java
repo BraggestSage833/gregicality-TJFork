@@ -35,10 +35,7 @@ public class LargeElectrolyzerInfo extends MultiblockInfoPage {
 	public MultiblockShapeInfo getMatchingShapes(int extent) {
 		GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
 				.aisle("XXCXX", "XXCXX", "XXCXX", "XX#XX");
-		for (int j = 0; j < extent; j++) {
-			builder.aisle("iXCXi", "IP#MO", "XXCXX", "X###X");
-		}
-
+				builder.aisle("iXCXi", "IP#MO", "XXCXX", "X###X");
 		return builder.aisle("EXHXX", "XXSXX", "XXCXX", "XX#XX")
 				.where('E', ChannelRegistry.ENERGY_INPUT_HATCH,GATileEntities.getEnergyHatch(0, false), EnumFacing.NORTH)
 				.where('S', GATileEntities.LARGE_ELECTROLYZER, EnumFacing.WEST)

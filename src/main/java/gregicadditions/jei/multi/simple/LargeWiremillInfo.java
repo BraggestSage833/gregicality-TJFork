@@ -42,9 +42,9 @@ public class LargeWiremillInfo extends MultiblockInfoPage {
 	public MultiblockShapeInfo getMatchingShapes(int extent) {
 			GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
 					.aisle("XXXXX", "XXXXX", "XXXXX");
-			for (int j = 0; j < extent; j++) {
+
 				builder.aisle("IXXXX", "XMGMX", "OXXXX");
-			}
+				builder.aisle("IXXXX", "XMGMX", "OXXXX");
 			return builder.aisle("XHX##", "XSX##", "EXX##")
 					.where('E', ChannelRegistry.ENERGY_INPUT_HATCH,GATileEntities.getEnergyHatch(0, false), EnumFacing.NORTH)
 					.where('S', GATileEntities.LARGE_WIREMILL, EnumFacing.WEST)

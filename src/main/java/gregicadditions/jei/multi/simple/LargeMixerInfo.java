@@ -33,9 +33,8 @@ public class LargeMixerInfo extends MultiblockInfoPage {
 	public MultiblockShapeInfo getMatchingShapes(int extent) {
 		GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
 				.aisle("#XXX#", "#XXX#", "#XXX#");
-		for (int j = 0; j < extent; j++) {
 			builder.aisle("IXXXi", "I#M#i", "#XXX#");
-		}
+			builder.aisle("IXXXi", "I#M#i", "#XXX#");
 		return builder.aisle("IXXXi", "I#Y#i", "#XXX#")
 				.aisle("#XHX#", "#OSo#", "#XEX#")
 				.where('S', GATileEntities.LARGE_MIXER, EnumFacing.WEST)

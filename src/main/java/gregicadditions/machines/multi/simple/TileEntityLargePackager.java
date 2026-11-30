@@ -59,7 +59,7 @@ public class TileEntityLargePackager extends MultiRecipeMapMultiblockController 
     protected BlockPattern createStructurePattern() {
         return FactoryBlockPattern.start()
                 .aisle("XXX", "XXX", "XXX")
-                .aisle("XXX", "XCX", "XRX").setRepeatable(getMinExtent(), getMaxExtent())
+                .aisle("XXX", "XCX", "XRX")
                 .aisle("XXX", "XSX", "XXX")
                 .setAmountAtLeast('L', 9)
                 .where('S', selfPredicate())

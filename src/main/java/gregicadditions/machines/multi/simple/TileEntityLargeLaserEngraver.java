@@ -52,7 +52,9 @@ public class TileEntityLargeLaserEngraver extends LargeSimpleRecipeMapMultiblock
     protected BlockPattern createStructurePattern() {
         return FactoryBlockPattern.start()
                 .aisle("XXX", "XXX","XXX","#T#")
-                .aisle("XXX", "GCG","XEX","#T#").setRepeatable(3,6)
+                .aisle("XXX", "GCG","XEX","#T#")
+                .aisle("XXX", "GCG","XEX","#T#")
+                .aisle("XXX", "GCG","XEX","#T#")
                 .aisle("XXX", "XSX","XXX","#T#")
                 .setAmountAtLeast('L', 18)
                 .where('S', selfPredicate())

@@ -33,10 +33,7 @@ public class LargePackagerInfo extends MultiblockInfoPage {
     public MultiblockShapeInfo getMatchingShapes(int extent) {
         GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
                 .aisle("XXX", "XXX", "XXX");
-        for (int j = -1; j < Math.min(5, extent); j++) {
             builder.aisle("IXO", "XCX", "XRX");
-        }
-
         return builder.aisle("XHX", "XSX", "XEX")
             .where('E', ChannelRegistry.ENERGY_INPUT_HATCH,GATileEntities.getEnergyHatch(0, false), EnumFacing.WEST)
             .where('S', GATileEntities.LARGE_PACKAGER, EnumFacing.WEST)

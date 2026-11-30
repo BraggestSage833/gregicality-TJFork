@@ -34,9 +34,9 @@ public class LargeCanningMachineInfo extends MultiblockInfoPage {
     public MultiblockShapeInfo getMatchingShapes(int extent) {
         GAMultiblockShapeInfo.Builder builder = GAMultiblockShapeInfo.builder(FRONT, UP, LEFT)
                 .aisle("XHX", "XEX", "XXX");
-        for (int j = 0; j < extent; j++) {
-            builder.aisle("IXi", "XpX", "OXo");
-        }
+                builder.aisle("IXi", "XpX", "OXo");
+                builder.aisle("IXi", "XpX", "OXo");
+
         return builder.aisle("PPP", "PSP", "PPP")
                 .where('E', ChannelRegistry.ENERGY_INPUT_HATCH,GATileEntities.getEnergyHatch(0, false), EnumFacing.EAST)
                 .where('S', GATileEntities.LARGE_CANNING_MACHINE, EnumFacing.WEST)
