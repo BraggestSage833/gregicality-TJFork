@@ -1202,7 +1202,11 @@ public class GATileEntities {
         CRYOGENIC_FREEZER = GregTechAPI.registerMetaTileEntity(4245, new MetaTileEntityCryogenicFreezer(location("cryogenic_freezer")));
         //reserving 6121 for black hole
         POLY_SYN = GregTechAPI.registerMetaTileEntity(4203, new MetaTileEntityPolymerSynthesizer(location("polymer.synthesizer")));
-       DIESEL_GENERATOR_EV = GregTechAPI.registerMetaTileEntity(4204, new SimpleGeneratorWithLossMetaTileEntity(gregtechId("diesel_generator.ev"), RecipeMaps.DIESEL_GENERATOR_FUELS, Textures.DIESEL_GENERATOR_OVERLAY, 4, 60));
+
+        //BLACK_HOLE = GregTechAPI.registerMetaTileEntity(1300, new MetaTileEntityBlackHoleGenerator(location("black.hole.generator")));
+
+        DIESEL_GENERATOR_EV = GregTechAPI.registerMetaTileEntity(4204, new SimpleGeneratorWithLossMetaTileEntity(gregtechId("diesel_generator.ev"), RecipeMaps.DIESEL_GENERATOR_FUELS, Textures.DIESEL_GENERATOR_OVERLAY, 4, 60));
+    //1301 - 13007 free
     }
 
     public static MetaTileEntity getEnergyHatch(int tier, boolean isOutput) {

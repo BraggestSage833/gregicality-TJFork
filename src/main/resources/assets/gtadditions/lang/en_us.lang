@@ -4653,3 +4653,14 @@ gtadditions.machine.polymer.synthesizer.name=Polymer Synthesizer
 recipemap.polymer_syn.name=Polymer Synthesizer
 recipemap.pcb_factory.name=PCB Factory
 gtadditions.multiblock.polymer.synth.description=The Polymer Synthesizer is able of creating polymers out of the base elements. PCB Factory is able to allow you to skip needed to make boards and allows you to create circuit boards out of higher tier polymers.
+
+gregtech.multiblock.black.hole.cycle=Black Hole Size Currently %s
+gregtech.multiblock.black.hole.charges=Charge Amount: %s (%s)
+gtadditions.machine.black.hole.generator.name=Black Hole Generator (BHG)
+
+tile.ga_explosive.infinity_charge.name=Infinity Charge
+gregtech.multiblock.black.hole.fuel_amount=Fuel Amount: %s
+fluid.quark_enriched_hydrogen_plasma=Quark Enriched Hydrogen Plasma
+metaitem.grains_of_infinity.name=Grains of Infinity
+recipemap.black_hole_generator.name=Black Hole Generator
+gtadditions.multiblock.black_hole.description=Black Hole Generator sends enriched hydrogen around the event horizon of a black hole to extract energy

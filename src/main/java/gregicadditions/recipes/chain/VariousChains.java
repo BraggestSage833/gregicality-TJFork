@@ -1,11 +1,15 @@
 package gregicadditions.recipes.chain;
 
+import gregicadditions.GAValues;
+import gregicadditions.item.GAExplosive;
+import gregicadditions.item.GAMetaBlocks;
 import gregtech.api.recipes.ingredients.IntCircuitIngredient;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 
 import static gregicadditions.GAMaterials.*;
+import static gregicadditions.GAMaterials.Infinity;
 import static gregicadditions.item.GAMetaItems.*;
 import static gregicadditions.recipes.GARecipeMaps.*;
 import static gregtech.api.recipes.RecipeMaps.*;
@@ -727,6 +731,30 @@ public class VariousChains {
                 .fluidInputs(Air.getFluid(10000))
                 .output(dust, Plutonium, 8)
                 .fluidOutputs(Radon.getFluid(1000))
+                .buildAndRegister();
+
+        // infinity charge
+        ASSEMBLY_LINE_RECIPES.recipeBuilder()
+                .inputs(GAMetaBlocks.EXPLOSIVE.getItemVariant(GAExplosive.ExplosiveType.QCD_CHARGE, 16))
+                .input(plate, ProtoAdamantium, 16)
+                .input(plate, HeavyQuarkDegenerateMatter, 16)
+                .input(plate, NaquadriaticTaranium, 16)
+                .input(plate, SuperheavyHAlloy, 16)
+                .input(plate, SuperheavyLAlloy, 16)
+                .input(plate, Infinity, 16)
+                .inputs(MACROWORMHOLE_GENERATOR.getStackForm())
+                .fluidInputs(CosmicComputingMix.getFluid(1296))
+                .outputs(GAMetaBlocks.EXPLOSIVE.getItemVariant(GAExplosive.ExplosiveType.INFINITY_CHARGE))
+                .duration(600 * 4)
+                .EUt((GAValues.V[GAValues.UMV]) - (GAValues.V[GAValues.UHV]))
+                .buildAndRegister();
+
+        MIXER_RECIPES.recipeBuilder()
+                .fluidInputs(Hydrogen.getPlasma(16000))
+                .fluidInputs(HighEnergyQGP.getFluid(16000))
+                .fluidOutputs(Quark_Enriched_Hydrogen_plasma.getFluid(32000))
+                .duration(600 * 4)
+                .EUt((GAValues.V[GAValues.UEV]) - (GAValues.V[GAValues.UHV]))
                 .buildAndRegister();
     }
 }

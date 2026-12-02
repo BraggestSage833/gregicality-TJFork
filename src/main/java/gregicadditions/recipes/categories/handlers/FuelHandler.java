@@ -2,14 +2,15 @@ package gregicadditions.recipes.categories.handlers;
 
 import forestry.core.fluids.Fluids;
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregtech.api.GTValues;
 import gregtech.api.recipes.RecipeMaps;
 import gregtech.api.recipes.recipes.FuelRecipe;
 import gregtech.api.unification.material.Materials;
 import net.minecraftforge.fml.common.Loader;
 
-import static gregicadditions.GAMaterials.MAX;
 import static gregicadditions.GAMaterials.*;
+import static gregicadditions.GAMaterials.MAX;
 import static gregicadditions.fluid.GAMetaFluids.getHotFluid;
 import static gregicadditions.recipes.helper.HelperMethods.*;
 import static gregtech.api.GTValues.*;
@@ -153,5 +154,9 @@ public class FuelHandler {
         registerQubitGeneratorFuel(circuit, MAX,            51_200, UV, 64);
         //removals
         //RecipeMaps.GAS_TURBINE_FUELS.removeRecipe(new FuelRecipe((Toluene.getFluid(4)), 41, GTValues.LV));
+
+        //Black Hole Gen
+        registerBlackHoleFuel(Quark_Enriched_Hydrogen_plasma.getFluid(64000),500, GAValues.MAX);
+
     }
 }

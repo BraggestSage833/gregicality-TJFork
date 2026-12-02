@@ -19,6 +19,7 @@ import gregicadditions.pipelike.opticalfiber.BlockOpticalFiber;
 import gregicadditions.pipelike.opticalfiber.OpticalFiberSize;
 import gregicadditions.pipelike.opticalfiber.tile.TileEntityOpticalFiber;
 import gregicadditions.pipelike.opticalfiber.tile.TileEntityOpticalFiberTickable;
+import gregicadditions.render.renderBlockBlackHole;
 import gregtech.api.GTValues;
 import gregtech.api.unification.OreDictUnifier;
 import gregtech.api.unification.material.Materials;
@@ -104,6 +105,7 @@ public class GAMetaBlocks {
 
     public static BlockOpticalFiber OPTICAL_FIBER;
 
+    public static renderBlockBlackHole BLACK_HOLE_GEN_RENDER_BLOCK = new renderBlockBlackHole();
 
     public static void init() {
         if (GAConfig.Misc.oreVariants) {

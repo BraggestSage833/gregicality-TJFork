@@ -8,6 +8,7 @@ import gregicadditions.integrations.mysticalagriculture.items.MysticalAgricultur
 import gregicadditions.item.GAHeatingCoil;
 import gregicadditions.item.GAMetaBlocks;
 import gregicadditions.item.GAMetaItems;
+import gregicadditions.machines.renderTileEntities.RenderingTileEntityBlackhole;
 import gregicadditions.network.IPSaveData;
 import gregicadditions.network.MessageReservoirListSync;
 import gregicadditions.network.NetworkHandler;
@@ -42,6 +43,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.registries.IForgeRegistry;
 
 import java.io.IOException;
@@ -123,6 +125,9 @@ public class CommonProxy {
         GAMetaBlocks.METAL_CASING.values().stream().distinct().forEach(registry::register);
         GA_ORES.forEach(registry::register);
         registry.register(GAMetaBlocks.GA_CABLE);
+
+        registry.register(GAMetaBlocks.BLACK_HOLE_GEN_RENDER_BLOCK);
+        GameRegistry.registerTileEntity(RenderingTileEntityBlackhole.class, Gregicality.MODID + "black_hole_render");
     }
 
 
