@@ -4664,3 +4664,4 @@ fluid.quark_enriched_hydrogen_plasma=Quark Enriched Hydrogen Plasma
 metaitem.grains_of_infinity.name=Grains of Infinity
 recipemap.black_hole_generator.name=Black Hole Generator
 gtadditions.multiblock.black_hole.description=Black Hole Generator sends enriched hydrogen around the event horizon of a black hole to extract energy
+material.infinity=Infinity
