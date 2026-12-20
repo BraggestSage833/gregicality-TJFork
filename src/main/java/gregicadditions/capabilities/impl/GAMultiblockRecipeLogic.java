@@ -40,7 +40,15 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
      * Used to reset cached values after multiblock structure deforms
      */
     protected void invalidate() {
+        //update
         lastRecipeIndex = 0;
+
+        lastItemInputsMatrix = null;
+        lastItemInputs = null;
+        lastFluidInputs = null;
+
+        forceRecipeRecheck = true;
+        lastRecipe = null;
     }
 
     protected List<IItemHandlerModifiable> getInputBuses() {
@@ -119,72 +127,91 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
     protected boolean trySearchNewRecipeCombined() {
         return super.trySearchNewRecipe();
     }
-
     protected boolean trySearchNewRecipeDistinct() {
         long maxVoltage = getMaxVoltage();
-        Recipe currentRecipe = null;
+
         List<IItemHandlerModifiable> importInventory = getInputBuses();
         IMultipleTankHandler importFluids = getInputTank();
 
-        // Our caching implementation
-        // This guarantees that if we get a recipe cache hit, our efficiency is no different from other machines
-        Recipe foundRecipe = this.previousRecipe.get(importInventory.get(lastRecipeIndex), importFluids);
-        HashSet<Integer> foundRecipeIndex = new HashSet<>();
-        if (foundRecipe != null) {
-            currentRecipe = foundRecipe;
-            if (setupAndConsumeRecipeInputs(currentRecipe, lastRecipeIndex)) {
+        if (importInventory.isEmpty()) {
+            return false;
+        }
+
+        boolean fluidsDirty = checkFluidsDirty(importFluids);
+
+        boolean force = this.forceRecipeRecheck;
+        this.forceRecipeRecheck = false;
+
+        boolean[] itemsDirty = new boolean[importInventory.size()];
+
+        for (int i = 0; i < importInventory.size(); i++) {
+            itemsDirty[i] = checkItemsDirty(importInventory.get(i), i);
+        }
+
+        boolean[] failedCachedRecipe = new boolean[importInventory.size()];
+
+        if (lastRecipeIndex < 0 || lastRecipeIndex >= importInventory.size()) {
+            lastRecipeIndex = 0;
+        }
+
+        for (int offset = 0; offset < importInventory.size(); offset++) {
+
+            int i = (lastRecipeIndex + offset) % importInventory.size();
+
+            IItemHandlerModifiable bus = importInventory.get(i);
+
+            Recipe cachedRecipe = this.previousRecipe.get(bus, importFluids);
+
+            if (cachedRecipe == null) {
+                continue;
+            }
+
+            if (setupAndConsumeRecipeInputs(cachedRecipe, i)) {
+
                 this.previousRecipe.cacheUtilized();
-                setupRecipe(currentRecipe);
+
+                lastRecipeIndex = i;
+                setupRecipe(cachedRecipe);
+
                 return true;
             }
-            foundRecipeIndex.add(lastRecipeIndex);
+
+            failedCachedRecipe[i] = true;
         }
 
         for (int i = 0; i < importInventory.size(); i++) {
-            if (i == lastRecipeIndex) {
-                continue;
-            }
-            foundRecipe = this.previousRecipe.get(importInventory.get(i), importFluids);
-            if (foundRecipe != null) {
-                currentRecipe = foundRecipe;
-                if (setupAndConsumeRecipeInputs(currentRecipe, i)) {
-                    this.previousRecipe.cacheUtilized();
-                    setupRecipe(currentRecipe);
-                    return true;
-                }
-                foundRecipeIndex.add(i);
-            }
-        }
 
-        // On a cache miss, our efficiency is much worse, as it will check
-        // each bus individually instead of the combined inventory all at once.
-        for (int i = 0; i < importInventory.size(); i++) {
-            if (foundRecipeIndex.contains(i)) {
+            boolean dirty = itemsDirty[i] || fluidsDirty;
+
+            if (!dirty && !force && !failedCachedRecipe[i]) {
                 continue;
             }
+
             IItemHandlerModifiable bus = importInventory.get(i);
-            boolean dirty = checkRecipeInputsDirty(bus, importFluids, i);
-            if (!dirty && !forceRecipeRecheck) {
-                continue;
-            }
-            this.forceRecipeRecheck = false;
-            currentRecipe = findRecipe(maxVoltage, bus, importFluids, this.useOptimizedRecipeLookUp);
+
+            Recipe currentRecipe = findRecipe(maxVoltage, bus, importFluids, this.useOptimizedRecipeLookUp);
+
             if (currentRecipe == null) {
                 continue;
             }
             this.previousRecipe.put(currentRecipe);
             this.previousRecipe.cacheUnutilized();
+
             if (!setupAndConsumeRecipeInputs(currentRecipe, i)) {
                 continue;
             }
+
             lastRecipeIndex = i;
             setupRecipe(currentRecipe);
+
             return true;
         }
+
         return false;
     }
 
     // Replacing this for optimization reasons
+    //leaving in case we need it again
     protected boolean checkRecipeInputsDirty(IItemHandler inputs, IMultipleTankHandler fluidInputs, int index) {
         boolean shouldRecheckRecipe = false;
 
@@ -249,4 +276,84 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
         }
         return false;
     }
+ // new helper methods
+
+    protected boolean checkFluidsDirty(IMultipleTankHandler fluidInputs) {
+        boolean dirty = false;
+
+        if (lastFluidInputs == null || lastFluidInputs.length != fluidInputs.getTanks()) {
+
+            lastFluidInputs = new FluidStack[fluidInputs.getTanks()];
+            dirty = true;
+        }
+
+        for (int i = 0; i < lastFluidInputs.length; i++) {
+            FluidStack currentStack = fluidInputs.getTankAt(i).getFluid();
+            FluidStack lastStack = lastFluidInputs[i];
+
+            if ((currentStack == null && lastStack != null) || (currentStack != null && (lastStack == null || !currentStack.isFluidEqual(lastStack)))) {
+
+                lastFluidInputs[i] = currentStack == null ? null : currentStack.copy();
+
+                dirty = true;
+
+            }
+            else if (currentStack != null && currentStack.amount != lastStack.amount) {
+
+                lastStack.amount = currentStack.amount;
+
+                dirty = true;
+            }
+        }
+
+        return dirty;
+    }
+
+    protected boolean checkItemsDirty(IItemHandler inputs, int index) {
+        boolean dirty = false;
+
+        int busCount = getInputBuses().size();
+
+        if (lastItemInputsMatrix == null || lastItemInputsMatrix.length != busCount) {
+
+            lastItemInputsMatrix = new ItemStack[busCount][];
+
+            dirty = true;
+        }
+
+        if (lastItemInputsMatrix[index] == null || lastItemInputsMatrix[index].length != inputs.getSlots()) {
+
+            lastItemInputsMatrix[index] = new ItemStack[inputs.getSlots()];
+
+            Arrays.fill(lastItemInputsMatrix[index], ItemStack.EMPTY);
+
+            dirty = true;
+        }
+
+        for (int i = 0; i < inputs.getSlots(); i++) {
+
+            ItemStack currentStack = inputs.getStackInSlot(i);
+            ItemStack lastStack = lastItemInputsMatrix[index][i];
+
+            if (!areItemStacksEqual(currentStack, lastStack)) {
+
+                lastItemInputsMatrix[index][i] = currentStack.isEmpty() ? ItemStack.EMPTY : currentStack.copy();
+
+                dirty = true;
+
+            }
+            else if (currentStack.getCount() != lastStack.getCount()) {
+
+                lastStack.setCount(currentStack.getCount());
+                dirty = true;
+            }
+        }
+
+        return dirty;
+    }
+
+
+
+
+
 }

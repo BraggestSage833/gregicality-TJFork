@@ -328,22 +328,6 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 		}
 
 		@Override
-		protected int getMinRatioFluid(Object2IntMap<String> countFluid, Recipe r, int maxItemsLimit) {
-			if (((TileEntityChemicalPlant) metaTileEntity).getRecipeMapIndex() == 1)
-				return 1;
-			int minMultiplier = Integer.MAX_VALUE;
-			for (FluidStack fs : r.getFluidInputs()) {
-				if (fs.amount != 0) { // skip notConsumable fluids
-					String name = fs.getFluid().getUnlocalizedName();
-					int ratio = Math.min(maxItemsLimit, countFluid.getInt(name) / fs.amount);
-					if (ratio < minMultiplier) {
-						minMultiplier = ratio;
-					}
-				}
-			}
-			return minMultiplier;
-		}
-		@Override
 		protected void setupRecipe(Recipe recipe) {
 			TileEntityChemicalPlant metaTileEntity = (TileEntityChemicalPlant) getMetaTileEntity();
 			int energyBonus = metaTileEntity.getEnergyBonus();
