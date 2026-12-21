@@ -23,7 +23,9 @@ import gregtech.api.recipes.RecipeMap;
 import gregtech.api.render.ICubeRenderer;
 import gregtech.api.render.OrientedOverlayRenderer;
 import gregtech.api.render.Textures;
+import gregtech.api.util.ActiveBlockStateHelper;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.world.DummyWorld;
 import gregtech.common.blocks.BlockFireboxCasing;
 import gregtech.common.blocks.BlockWireCoil;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -239,7 +241,6 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 	public void writeInitialSyncData(PacketBuffer buf) {
 		super.writeInitialSyncData(buf);
 		buf.writeInt(this.energyBonus);
-		this.writeActiveBlockPacket(buf, this.recipeMapWorkable.isActive());
 	}
 
 	@Override
@@ -257,13 +258,6 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 		}
 	}
 
-	private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActive) {
-		buffer.writeBoolean(isActive);
-		buffer.writeInt(this.activeStates.size());
-		for (BlockPos pos : this.activeStates) {
-			buffer.writeBlockPos(pos);
-		}
-	}
 
 	private void readActiveBlockPacket(PacketBuffer buffer) {
 		boolean isActive = buffer.readBoolean();
@@ -282,8 +276,12 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 		}
 	}
 
-	private void replaceCoilsAsActive(boolean isActive) {
-		this.writeCustomData(128, buffer -> this.writeActiveBlockPacket(buffer, isActive));
+	private void replaceCoilsAsActive(boolean active) {
+		ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockFireboxCasing.ACTIVE, active,
+				state -> state.getBlock() instanceof BlockWireCoil);
+
+		ActiveBlockStateHelper.setActive(getWorld(), activeStates, GAHeatingCoil.ACTIVE, active,
+				state -> state.getBlock() instanceof GAHeatingCoil);
 	}
 
 	@Override
@@ -291,6 +289,7 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 		super.onRemoval();
 		if (!this.getWorld().isRemote) {
 			this.replaceCoilsAsActive(false);
+			activeStates.clear();
 		}
 	}
 

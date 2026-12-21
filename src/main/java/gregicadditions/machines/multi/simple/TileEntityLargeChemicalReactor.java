@@ -21,7 +21,9 @@ import gregtech.api.multiblock.FactoryBlockPattern;
 import gregtech.api.multiblock.PatternMatchContext;
 import gregtech.api.recipes.Recipe;
 import gregtech.api.render.ICubeRenderer;
+import gregtech.api.util.ActiveBlockStateHelper;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.world.DummyWorld;
 import gregtech.common.blocks.BlockFireboxCasing;
 import gregtech.common.blocks.BlockWireCoil;
 import net.minecraft.block.Block;
@@ -207,6 +209,7 @@ public class TileEntityLargeChemicalReactor extends GARecipeMapMultiblockControl
     public void invalidateStructure() {
         super.invalidateStructure();
         this.energyBonus = 0;
+        this.activeStates.clear();
     }
 
     @Override
@@ -226,51 +229,25 @@ public class TileEntityLargeChemicalReactor extends GARecipeMapMultiblockControl
     public void writeInitialSyncData(PacketBuffer buf) {
         super.writeInitialSyncData(buf);
         buf.writeInt(this.energyBonus);
-        this.writeActiveBlockPacket(buf, this.recipeMapWorkable.isActive());
     }
 
     @Override
     public void receiveInitialSyncData(PacketBuffer buf) {
         super.receiveInitialSyncData(buf);
         this.energyBonus = buf.readInt();
-        this.readActiveBlockPacket(buf);
     }
 
     @Override
     public void receiveCustomData(int dataId, PacketBuffer buf) {
         super.receiveCustomData(dataId, buf);
-        if (dataId == 128) {
-            this.readActiveBlockPacket(buf);
-        }
     }
 
-    private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActve) {
-        buffer.writeBoolean(isActve);
-        buffer.writeInt(this.activeStates.size());
-        for (BlockPos pos : this.activeStates) {
-            buffer.writeBlockPos(pos);
-        }
-    }
+    private void replaceCoilsAsActive(boolean active) {
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockFireboxCasing.ACTIVE, active,
+                state -> state.getBlock() instanceof BlockWireCoil);
 
-    private void readActiveBlockPacket(PacketBuffer buffer) {
-        boolean isActive = buffer.readBoolean();
-        int size = buffer.readInt();
-        for (int i = 0; i < size; i++) {
-            BlockPos pos = buffer.readBlockPos();
-            IBlockState state = this.getWorld().getBlockState(pos);
-            Block block = state.getBlock();
-            if (block instanceof BlockWireCoil) {
-                state = state.withProperty(BlockFireboxCasing.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            } else if (block instanceof GAHeatingCoil) {
-                state = state.withProperty(GAHeatingCoil.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            }
-        }
-    }
-
-    private void replaceCoilsAsActive(boolean isActive) {
-        this.writeCustomData(128, buffer -> this.writeActiveBlockPacket(buffer, isActive));
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, GAHeatingCoil.ACTIVE, active,
+                state -> state.getBlock() instanceof GAHeatingCoil);
     }
 
     @Override
@@ -278,6 +255,7 @@ public class TileEntityLargeChemicalReactor extends GARecipeMapMultiblockControl
         super.onRemoval();
         if (!this.getWorld().isRemote) {
             this.replaceCoilsAsActive(false);
+            activeStates.clear();
         }
     }
 
