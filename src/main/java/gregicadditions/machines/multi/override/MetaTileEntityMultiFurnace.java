@@ -94,8 +94,11 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.getLevel();
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
+
                 return true;
             }
             return false;
@@ -116,8 +119,10 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.getLevel();
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
                 return true;
             }
             return false;
@@ -127,12 +132,17 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
     @Override
     protected void formStructure(PatternMatchContext context) {
         super.formStructure(context);
+
         this.heatingCoilLevel = context.getOrDefault("heatingCoilLevel", 0);
         this.heatingCoilDiscount = context.getOrDefault("heatingCoilDiscount", 0);
+
+        this.activeStates.clear();
+        this.activeStates.addAll(context.getOrDefault("activeStates", new HashSet<>()));
     }
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
         this.heatingCoilLevel = 0;
         this.heatingCoilDiscount = 0;
@@ -174,12 +184,11 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
 
     @Override
     public void onRemoval() {
+        replaceCoilsAsActive(false);
+        activeStates.clear();
         super.onRemoval();
-        if (!this.getWorld().isRemote) {
-            this.replaceCoilsAsActive(false);
-            activeStates.clear();
-        }
     }
+
 
     protected class GAMultiFurnaceWorkable extends GAMultiblockRecipeLogic {
 
