@@ -21,6 +21,7 @@ import gregtech.api.recipes.RecipeMaps;
 import gregtech.api.render.ICubeRenderer;
 import gregtech.api.render.OrientedOverlayRenderer;
 import gregtech.api.render.Textures;
+import gregtech.api.util.ActiveBlockStateHelper;
 import gregtech.api.util.GTFluidUtils;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.InventoryUtils;
@@ -93,8 +94,11 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.getLevel();
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
+
                 return true;
             }
             return false;
@@ -115,8 +119,10 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.getLevel();
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
                 return true;
             }
             return false;
@@ -126,15 +132,21 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
     @Override
     protected void formStructure(PatternMatchContext context) {
         super.formStructure(context);
+
         this.heatingCoilLevel = context.getOrDefault("heatingCoilLevel", 0);
         this.heatingCoilDiscount = context.getOrDefault("heatingCoilDiscount", 0);
+
+        this.activeStates.clear();
+        this.activeStates.addAll(context.getOrDefault("activeStates", new HashSet<>()));
     }
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
         this.heatingCoilLevel = 0;
         this.heatingCoilDiscount = 0;
+        this.activeStates.clear();
     }
 
     @Override
@@ -161,62 +173,22 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
         return Textures.MULTI_FURNACE_OVERLAY;
     }
 
-    @Override
-    public void writeInitialSyncData(PacketBuffer buf) {
-        super.writeInitialSyncData(buf);
-        this.writeActiveBlockPacket(buf, this.recipeMapWorkable.isActive());
-    }
 
-    @Override
-    public void receiveInitialSyncData(PacketBuffer buf) {
-        super.receiveInitialSyncData(buf);
-        this.readActiveBlockPacket(buf);
-    }
+    protected void replaceCoilsAsActive(boolean active) {
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockFireboxCasing.ACTIVE, active,
+                state -> state.getBlock() instanceof BlockWireCoil);
 
-    @Override
-    public void receiveCustomData(int dataId, PacketBuffer buf) {
-        super.receiveCustomData(dataId, buf);
-        if (dataId == 128) {
-            this.readActiveBlockPacket(buf);
-        }
-    }
-
-    private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActive) {
-        buffer.writeBoolean(isActive);
-        buffer.writeInt(this.activeStates.size());
-        for (BlockPos pos : this.activeStates) {
-            buffer.writeBlockPos(pos);
-        }
-    }
-
-    private void readActiveBlockPacket(PacketBuffer buffer) {
-        boolean isActive = buffer.readBoolean();
-        int size = buffer.readInt();
-        for (int i = 0; i < size; i++) {
-            BlockPos pos = buffer.readBlockPos();
-            IBlockState state = this.getWorld().getBlockState(pos);
-            Block block = state.getBlock();
-            if (block instanceof BlockWireCoil) {
-                state = state.withProperty(BlockFireboxCasing.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            } else if (block instanceof GAHeatingCoil) {
-                state = state.withProperty(GAHeatingCoil.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            }
-        }
-    }
-
-    private void replaceCoilsAsActive(boolean isActive) {
-        this.writeCustomData(128, buffer -> this.writeActiveBlockPacket(buffer, isActive));
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, GAHeatingCoil.ACTIVE, active,
+                state -> state.getBlock() instanceof GAHeatingCoil);
     }
 
     @Override
     public void onRemoval() {
+        replaceCoilsAsActive(false);
+        activeStates.clear();
         super.onRemoval();
-        if (!this.getWorld().isRemote) {
-            this.replaceCoilsAsActive(false);
-        }
     }
+
 
     protected class GAMultiFurnaceWorkable extends GAMultiblockRecipeLogic {
 
@@ -333,22 +305,19 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
                     int craftsUntilMax = itemsLeftUntilMax / inputIngredient.getCount();
                     int recipeMultiplier = Math.min(craftsPossible, craftsUntilMax);
 
-                    // copy the outputs list so we don't mutate it yet
-                    ArrayList<ItemStack> temp = new ArrayList<>(recipeOutputs);
+                    ArrayList<ItemStack> newOutputs = new ArrayList<>();
+                    computeOutputItemStacks(newOutputs, matchingRecipe.getOutputs().get(0), recipeMultiplier);
 
-                    // Process the stacks to see how many items this makes
-                    computeOutputItemStacks(temp, matchingRecipe.getOutputs().get(0), recipeMultiplier);
+                    ArrayList<ItemStack> combinedOutputs = new ArrayList<>(recipeOutputs);
+                    combinedOutputs.addAll(newOutputs);
 
-                    // determine if there is enough room in the output to fit all of this
-                    boolean canFitOutputs = InventoryUtils.simulateItemStackMerge(temp, this.getOutputInventory());
+                    boolean canFitOutputs = InventoryUtils.simulateItemStackMerge(combinedOutputs, this.getOutputInventory());
 
-                    // if there isn't, we can't process this recipe.
-                    if (!canFitOutputs)
+                    if (!canFitOutputs) {
                         break;
+                    }
 
-                    // otherwise, let's add the new output items and keep going
-                    temp.removeAll(recipeOutputs);
-                    recipeOutputs.addAll(temp);
+                    recipeOutputs.addAll(newOutputs);
 
                     // Add the ingredients to the list of things to smelt.
                     recipeInputs.add(new CountableIngredient(inputIngredient.getIngredient(),

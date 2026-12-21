@@ -18,6 +18,7 @@ import gregtech.api.recipes.Recipe;
 import gregtech.api.render.ICubeRenderer;
 import gregtech.api.render.OrientedOverlayRenderer;
 import gregtech.api.render.Textures;
+import gregtech.api.util.ActiveBlockStateHelper;
 import gregtech.api.util.GTUtility;
 import gregtech.common.blocks.BlockFireboxCasing;
 import gregtech.common.blocks.BlockMetalCasing;
@@ -93,8 +94,10 @@ public class MetaTileEntityCrackingUnit extends GARecipeMapMultiblockController 
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
         this.heatingCoilTier = 0;
+        this.activeStates.clear();
     }
 
     @Override
@@ -135,53 +138,13 @@ public class MetaTileEntityCrackingUnit extends GARecipeMapMultiblockController 
         return Textures.CRACKING_UNIT_OVERLAY;
     }
 
-    @Override
-    public void writeInitialSyncData(PacketBuffer buf) {
-        super.writeInitialSyncData(buf);
-        this.writeActiveBlockPacket(buf, this.recipeMapWorkable.isActive());
-    }
 
-    @Override
-    public void receiveInitialSyncData(PacketBuffer buf) {
-        super.receiveInitialSyncData(buf);
-        this.readActiveBlockPacket(buf);
-    }
+    protected void replaceCoilsAsActive(boolean active) {
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockFireboxCasing.ACTIVE, active,
+                state -> state.getBlock() instanceof BlockWireCoil);
 
-    @Override
-    public void receiveCustomData(int dataId, PacketBuffer buf) {
-        super.receiveCustomData(dataId, buf);
-        if (dataId == 128) {
-            this.readActiveBlockPacket(buf);
-        }
-    }
-
-    private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActive) {
-        buffer.writeBoolean(isActive);
-        buffer.writeInt(this.activeStates.size());
-        for (BlockPos pos : this.activeStates) {
-            buffer.writeBlockPos(pos);
-        }
-    }
-
-    private void readActiveBlockPacket(PacketBuffer buffer) {
-        boolean isActive = buffer.readBoolean();
-        int size = buffer.readInt();
-        for (int i = 0; i < size; i++) {
-            BlockPos pos = buffer.readBlockPos();
-            IBlockState state = this.getWorld().getBlockState(pos);
-            Block block = state.getBlock();
-            if (block instanceof BlockWireCoil) {
-                state = state.withProperty(BlockFireboxCasing.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            } else if (block instanceof GAHeatingCoil) {
-                state = state.withProperty(GAHeatingCoil.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            }
-        }
-    }
-
-    private void replaceCoilsAsActive(boolean isActive) {
-        this.writeCustomData(128, buffer -> this.writeActiveBlockPacket(buffer, isActive));
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, GAHeatingCoil.ACTIVE, active,
+                state -> state.getBlock() instanceof GAHeatingCoil);
     }
 
     @Override
@@ -189,6 +152,7 @@ public class MetaTileEntityCrackingUnit extends GARecipeMapMultiblockController 
         super.onRemoval();
         if (!this.getWorld().isRemote) {
             this.replaceCoilsAsActive(false);
+            activeStates.clear();
         }
     }
 

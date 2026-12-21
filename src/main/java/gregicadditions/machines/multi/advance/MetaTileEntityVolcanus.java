@@ -235,11 +235,15 @@ public class MetaTileEntityVolcanus extends MetaTileEntityElectricBlastFurnace {
 
         @Override
         protected void setActive(boolean active) {
-            MetaTileEntityElectricBlastFurnace tileEntity = (MetaTileEntityElectricBlastFurnace) this.metaTileEntity;
+            if (this.isActive == active) {
+                return;
+            }
+
+            MetaTileEntityVolcanus tileEntity = (MetaTileEntityVolcanus) this.metaTileEntity;
             tileEntity.replaceCoilsAsActive(active);
+
             super.setActive(active);
         }
     }
-
 
 }

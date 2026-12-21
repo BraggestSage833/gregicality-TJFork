@@ -23,6 +23,7 @@ import gregtech.api.recipes.RecipeBuilder;
 import gregtech.api.render.ICubeRenderer;
 import gregtech.api.render.OrientedOverlayRenderer;
 import gregtech.api.render.Textures;
+import gregtech.api.util.ActiveBlockStateHelper;
 import gregtech.common.blocks.BlockFireboxCasing;
 import gregtech.common.blocks.BlockMachineCasing;
 import gregtech.common.blocks.BlockWireCoil;
@@ -83,8 +84,10 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.ordinal() + 1;
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
                 return true;
             }
             return false;
@@ -105,8 +108,10 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.ordinal() + 8;
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
                 return true;
             }
             return false;
@@ -127,10 +132,14 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
+
         this.heatingCoilLevel = 1;
         this.heatingCoilDiscount = 1;
+        this.activeStates.clear();
     }
+
 
     @Override
     protected void addDisplayText(List<ITextComponent> textList) {
@@ -178,63 +187,22 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
         tooltip.add(I18n.format("gtadditions.multiblock.pyrolyse_oven.tooltip.2"));
     }
 
-    @Override
-    public void writeInitialSyncData(PacketBuffer buf) {
-        super.writeInitialSyncData(buf);
-        this.writeActiveBlockPacket(buf, this.recipeMapWorkable.isActive());
-    }
 
-    @Override
-    public void receiveInitialSyncData(PacketBuffer buf) {
-        super.receiveInitialSyncData(buf);
-        this.readActiveBlockPacket(buf);
-    }
 
-    @Override
-    public void receiveCustomData(int dataId, PacketBuffer buf) {
-        super.receiveCustomData(dataId, buf);
-        if (dataId == 128) {
-            this.readActiveBlockPacket(buf);
-        }
-    }
+    private void replaceCoilsAsActive(boolean active) {
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockFireboxCasing.ACTIVE, active,
+                state -> state.getBlock() instanceof BlockWireCoil);
 
-    private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActive) {
-        buffer.writeBoolean(isActive);
-        buffer.writeInt(this.activeStates.size());
-        for (BlockPos pos : this.activeStates) {
-            buffer.writeBlockPos(pos);
-        }
-    }
-
-    private void readActiveBlockPacket(PacketBuffer buffer) {
-        boolean isActive = buffer.readBoolean();
-        int size = buffer.readInt();
-        for (int i = 0; i < size; i++) {
-            BlockPos pos = buffer.readBlockPos();
-            IBlockState state = this.getWorld().getBlockState(pos);
-            Block block = state.getBlock();
-            if (block instanceof BlockWireCoil) {
-                state = state.withProperty(BlockFireboxCasing.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            } else if (block instanceof GAHeatingCoil) {
-                state = state.withProperty(GAHeatingCoil.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            }
-        }
-    }
-
-    private void replaceCoilsAsActive(boolean isActive) {
-        this.writeCustomData(128, buffer -> this.writeActiveBlockPacket(buffer, isActive));
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, GAHeatingCoil.ACTIVE, active,
+                state -> state.getBlock() instanceof GAHeatingCoil);
     }
 
     @Override
     public void onRemoval() {
+        replaceCoilsAsActive(false);
+        activeStates.clear();
         super.onRemoval();
-        if (!this.getWorld().isRemote) {
-            this.replaceCoilsAsActive(false);
-        }
     }
-
     protected class PyrolyzeOvenWorkable extends LargeSimpleRecipeMapMultiblockController.LargeSimpleMultiblockRecipeLogic {
 
         public PyrolyzeOvenWorkable(RecipeMapMultiblockController tileEntity) {
