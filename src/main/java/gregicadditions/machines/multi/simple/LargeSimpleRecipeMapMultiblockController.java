@@ -48,15 +48,13 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
 
     DecimalFormat formatter = new DecimalFormat("#0.00");
 
-
     /**
      * @deprecated use {@link LargeSimpleRecipeMapMultiblockController#LargeSimpleRecipeMapMultiblockController(ResourceLocation, RecipeMap, int, int, int, int, boolean, boolean, boolean)
      */
 
-    public LargeSimpleRecipeMapMultiblockController(ResourceLocation metaTileEntityId, RecipeMap<?> recipeMap, int EUtPercentage, int durationPercentage, int chancePercentage, int stack){
-        this(metaTileEntityId,recipeMap,EUtPercentage,durationPercentage,chancePercentage,stack,1,1);
+    public LargeSimpleRecipeMapMultiblockController(ResourceLocation metaTileEntityId, RecipeMap<?> recipeMap, int EUtPercentage, int durationPercentage, int chancePercentage, int stack) {
+        this(metaTileEntityId, recipeMap, EUtPercentage, durationPercentage, chancePercentage, stack, 1, 1);
     }
-
 
     public LargeSimpleRecipeMapMultiblockController(ResourceLocation metaTileEntityId, RecipeMap<?> recipeMap, int EUtPercentage, int durationPercentage, int chancePercentage, int stack, int minExtent, int maxExtent) {
         super(metaTileEntityId, recipeMap, false, true, true, minExtent, maxExtent);
@@ -86,7 +84,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
      */
 
     public LargeSimpleRecipeMapMultiblockController(ResourceLocation metaTileEntityId, RecipeMap<?> recipeMap, int EUtPercentage, int durationPercentage, int chancePercentage, int stack, boolean hasMuffler, boolean hasMaintenance, boolean canDistinct) {
-        super(metaTileEntityId, recipeMap, hasMuffler, hasMaintenance, canDistinct,1,1);
+        super(metaTileEntityId, recipeMap, hasMuffler, hasMaintenance, canDistinct, 1, 1);
         this.recipeMapWorkable = new LargeSimpleMultiblockRecipeLogic(this, EUtPercentage, durationPercentage, chancePercentage, stack);
 
         this.EUtPercentage = EUtPercentage;
@@ -94,7 +92,6 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
         this.chancePercentage = chancePercentage;
         this.stack = stack;
     }
-
 
     public LargeSimpleRecipeMapMultiblockController(ResourceLocation metaTileEntityId, RecipeMap<?> recipeMap, int EUtPercentage, int durationPercentage, int chancePercentage, int stack, boolean hasMuffler, boolean hasMaintenance, boolean canDistinct, int minExtent, int maxExtent) {
         super(metaTileEntityId, recipeMap, hasMuffler, hasMaintenance, canDistinct, minExtent, maxExtent);
@@ -337,39 +334,39 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
             super.invalidate();
         }
 
-//        @Override
-//        protected boolean trySearchNewRecipeCombined() {
-//            long maxVoltage = getMaxVoltage();
-//            if (metaTileEntity instanceof LargeSimpleRecipeMapMultiblockController)
-//                maxVoltage = ((LargeSimpleRecipeMapMultiblockController) metaTileEntity).maxVoltage;
-//            Recipe currentRecipe = null;
-//            IItemHandlerModifiable importInventory = getInputInventory();
-//            IMultipleTankHandler importFluids = getInputTank();
-//            boolean dirty = checkRecipeInputsDirty(importInventory, importFluids);
-//            //inverse of logic in normal AbstractRecipeLogic
-//            //for MultiSmelter, we can reuse previous recipe if inputs didn't change
-//            //otherwise, we need to recompute it for new ingredients
-//            //but technically, it means we can cache multi smelter recipe, but changing inputs have more priority
-//            if (dirty || forceRecipeRecheck) {
-//                this.forceRecipeRecheck = false;
-//                //else, try searching new recipe for given inputs
-//                currentRecipe = findRecipe(maxVoltage, importInventory, importFluids);
-//                if (currentRecipe != null) {
-//                    this.previousRecipe.put(currentRecipe);
-//                }
-//            } else {
-//                Recipe foundRecipe = this.previousRecipe.get(importInventory, importFluids);
-//                //if previous recipe still matches inputs, try to use it
-//                if (foundRecipe != null) {
-//                    currentRecipe = foundRecipe;
-//                }
-//            }
-//            if (currentRecipe != null && setupAndConsumeRecipeInputs(currentRecipe)) {
-//                setupRecipe(currentRecipe);
-//                return true;
-//            }
-//            return false;
-//        }
+        //        @Override
+        //        protected boolean trySearchNewRecipeCombined() {
+        //            long maxVoltage = getMaxVoltage();
+        //            if (metaTileEntity instanceof LargeSimpleRecipeMapMultiblockController)
+        //                maxVoltage = ((LargeSimpleRecipeMapMultiblockController) metaTileEntity).maxVoltage;
+        //            Recipe currentRecipe = null;
+        //            IItemHandlerModifiable importInventory = getInputInventory();
+        //            IMultipleTankHandler importFluids = getInputTank();
+        //            boolean dirty = checkRecipeInputsDirty(importInventory, importFluids);
+        //            //inverse of logic in normal AbstractRecipeLogic
+        //            //for MultiSmelter, we can reuse previous recipe if inputs didn't change
+        //            //otherwise, we need to recompute it for new ingredients
+        //            //but technically, it means we can cache multi smelter recipe, but changing inputs have more priority
+        //            if (dirty || forceRecipeRecheck) {
+        //                this.forceRecipeRecheck = false;
+        //                //else, try searching new recipe for given inputs
+        //                currentRecipe = findRecipe(maxVoltage, importInventory, importFluids);
+        //                if (currentRecipe != null) {
+        //                    this.previousRecipe.put(currentRecipe);
+        //                }
+        //            } else {
+        //                Recipe foundRecipe = this.previousRecipe.get(importInventory, importFluids);
+        //                //if previous recipe still matches inputs, try to use it
+        //                if (foundRecipe != null) {
+        //                    currentRecipe = foundRecipe;
+        //                }
+        //            }
+        //            if (currentRecipe != null && setupAndConsumeRecipeInputs(currentRecipe)) {
+        //                setupRecipe(currentRecipe);
+        //                return true;
+        //            }
+        //            return false;
+        //        }
 
         @Override
         protected boolean trySearchNewRecipeCombined() {
@@ -417,8 +414,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
             long maxVoltage = getMaxVoltage();
 
             if (metaTileEntity instanceof LargeSimpleRecipeMapMultiblockController) {
-                maxVoltage =
-                        ((LargeSimpleRecipeMapMultiblockController) metaTileEntity).maxVoltage;
+                maxVoltage = ((LargeSimpleRecipeMapMultiblockController) metaTileEntity).maxVoltage;
             }
 
             List<IItemHandlerModifiable> importInventory = getInputBuses();
@@ -443,8 +439,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                 itemsDirty[i] = checkItemsDirty(importInventory.get(i), i);
             }
 
-            if (lastRecipeIndex < 0 ||
-                    lastRecipeIndex >= importInventory.size()) {
+            if (lastRecipeIndex < 0 || lastRecipeIndex >= importInventory.size()) {
                 lastRecipeIndex = 0;
             }
 
@@ -461,15 +456,9 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                     continue;
                 }
 
-                Recipe currentRecipe = createRecipe(
-                        maxVoltage,
-                        bus,
-                        importFluids,
-                        cachedRecipe
-                );
+                Recipe currentRecipe = createRecipe(maxVoltage, bus, importFluids, cachedRecipe);
 
-                if (currentRecipe != null &&
-                        setupAndConsumeRecipeInputs(currentRecipe, i)) {
+                if (currentRecipe != null && setupAndConsumeRecipeInputs(currentRecipe, i)) {
 
                     this.previousRecipe.cacheUtilized();
 
@@ -493,12 +482,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
 
                 IItemHandlerModifiable bus = importInventory.get(i);
 
-                Recipe matchingRecipe = findRecipe(
-                        maxVoltage,
-                        bus,
-                        importFluids,
-                        this.useOptimizedRecipeLookUp
-                );
+                Recipe matchingRecipe = findRecipe(maxVoltage, bus, importFluids, this.useOptimizedRecipeLookUp);
 
                 if (matchingRecipe == null) {
                     continue;
@@ -507,12 +491,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                 this.previousRecipe.put(matchingRecipe);
                 this.previousRecipe.cacheUnutilized();
 
-                Recipe currentRecipe = createRecipe(
-                        maxVoltage,
-                        bus,
-                        importFluids,
-                        matchingRecipe
-                );
+                Recipe currentRecipe = createRecipe(maxVoltage, bus, importFluids, matchingRecipe);
 
                 if (currentRecipe == null) {
                     continue;
@@ -534,9 +513,9 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
         @Override
         protected Recipe findRecipe(long maxVoltage, IItemHandlerModifiable inputs, IMultipleTankHandler fluidInputs, boolean useOptimizedRecipeLookUp) {
             return super.findRecipe(maxVoltage, inputs, fluidInputs, useOptimizedRecipeLookUp);
-//            if (recipe != null)
-//                return createRecipe(maxVoltage, inputs, fluidInputs, recipe);
-//            return null;
+            //            if (recipe != null)
+            //                return createRecipe(maxVoltage, inputs, fluidInputs, recipe);
+            //            return null;
         }
 
         protected Recipe createRecipe(long maxVoltage, IItemHandlerModifiable inputs, IMultipleTankHandler fluidInputs, Recipe matchingRecipe) {
@@ -549,8 +528,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
 
             tierNeeded = Math.max(1, GAUtility.getTierByVoltage(matchingRecipe.getEUt()));
 
-            long calculatedLimit =
-                    (long) this.stack * (currentTier - tierNeeded);
+            long calculatedLimit = (long) this.stack * (currentTier - tierNeeded);
 
             maxItemsLimit = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, calculatedLimit));
 
@@ -568,7 +546,8 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
 
                 int fluidMultiplier = getMinRatioFluid(fluidInputs, matchingRecipe, maxItemsLimit);
 
-                minMultiplier = Math.min(minMultiplier, fluidMultiplier);}
+                minMultiplier = Math.min(minMultiplier, fluidMultiplier);
+            }
 
             if (minMultiplier == Integer.MAX_VALUE) {
                 GALog.logger.error(
@@ -577,7 +556,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                 return null;
             }
 
-// No valid parallels can be created.
+            // No valid parallels can be created.
             if (minMultiplier <= 0) {
                 return null;
             }
@@ -596,7 +575,6 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                 List<ItemStack> outputI = new ArrayList<>();
                 List<FluidStack> outputF = new ArrayList<>();
                 this.multiplyInputsAndOutputs(newRecipeInputs, newFluidInputs, outputI, outputF, matchingRecipe, attemptItemsLimit);
-
 
                 RecipeBuilder<?> newRecipe = recipeMap.recipeBuilder();
                 copyChancedItemOutputs(newRecipe, matchingRecipe, attemptItemsLimit);
@@ -629,7 +607,6 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
             }
         }
 
-
         protected void findIngredients(
                 Set<ItemStack> countIngredients,
                 IItemHandlerModifiable inputs) {
@@ -647,9 +624,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                     if (ItemStack.areItemsEqual(existing, stack) &&
                             ItemStack.areItemStackTagsEqual(existing, stack)) {
 
-                        existing.setCount(
-                                existing.getCount() + stack.getCount()
-                        );
+                        existing.setCount(existing.getCount() + stack.getCount());
 
                         found = true;
                         break;
@@ -662,11 +637,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
             }
         }
 
-
-        protected int getMinRatioItem(
-                Set<ItemStack> countIngredients,
-                Recipe recipe,
-                int maxItemsLimit) {
+        protected int getMinRatioItem(Set<ItemStack> countIngredients, Recipe recipe, int maxItemsLimit) {
 
             if (maxItemsLimit <= 0) {
                 return 0;
@@ -687,8 +658,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
             List<ItemStack> available = new ArrayList<>();
 
             for (ItemStack stack : countIngredients) {
-                if (stack != null && !stack.isEmpty()
-                        && stack.getCount() > 0) {
+                if (stack != null && !stack.isEmpty() && stack.getCount() > 0) {
                     available.add(stack);
                 }
             }
@@ -740,21 +710,14 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
             }
 
             // Simple upper bound before expensive allocation checks.
-            int high = (int) Math.min(
-                    (long) maxItemsLimit,
-                    totalAvailable / totalPerParallel
-            );
+            int high = (int) Math.min((long) maxItemsLimit, totalAvailable / totalPerParallel);
 
             int low = 0;
 
             while (low < high) {
                 int mid = low + (high - low + 1) / 2;
 
-                if (canAllocateIngredients(
-                        quantities,
-                        requirements,
-                        matches,
-                        mid)) {
+                if (canAllocateIngredients(quantities, requirements, matches, mid)) {
 
                     low = mid;
                 } else {
@@ -808,8 +771,8 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                 }
             }
 
-            return calculateMaxFlow(capacity, source, sink, totalRequired)
-                    >= totalRequired;
+            return calculateMaxFlow(capacity, source, sink, totalRequired) >=
+                    totalRequired;
         }
 
         private long calculateMaxFlow(
@@ -854,8 +817,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
 
                 long pathFlow = requiredFlow - totalFlow;
 
-                for (int node = sink; node != source;
-                     node = parent[node]) {
+                for (int node = sink; node != source; node = parent[node]) {
 
                     int previous = parent[node];
 
@@ -865,8 +827,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                     );
                 }
 
-                for (int node = sink; node != source;
-                     node = parent[node]) {
+                for (int node = sink; node != source; node = parent[node]) {
 
                     int previous = parent[node];
 
@@ -983,9 +944,7 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
                     long newAmount = (long) fs.amount * multiplier;
 
                     if (newAmount > Integer.MAX_VALUE) {
-                        throw new IllegalArgumentException(
-                                "Scaled fluid input exceeds integer capacity"
-                        );
+                        throw new IllegalArgumentException("Scaled fluid input exceeds integer capacity");
                     }
 
                     newFluid.amount = (int) newAmount;
@@ -1027,6 +986,5 @@ abstract public class LargeSimpleRecipeMapMultiblockController extends GARecipeM
         }
 
     }
-
 
 }

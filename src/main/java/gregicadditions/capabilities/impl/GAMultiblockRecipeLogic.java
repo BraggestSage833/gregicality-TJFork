@@ -127,6 +127,7 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
     protected boolean trySearchNewRecipeCombined() {
         return super.trySearchNewRecipe();
     }
+
     protected boolean trySearchNewRecipeDistinct() {
         long maxVoltage = getMaxVoltage();
 
@@ -276,7 +277,7 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
         }
         return false;
     }
- // new helper methods
+    // new helper methods
 
     protected boolean checkFluidsDirty(IMultipleTankHandler fluidInputs) {
         boolean dirty = false;
@@ -297,8 +298,7 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
 
                 dirty = true;
 
-            }
-            else if (currentStack != null && currentStack.amount != lastStack.amount) {
+            } else if (currentStack != null && currentStack.amount != lastStack.amount) {
 
                 lastStack.amount = currentStack.amount;
 
@@ -341,8 +341,7 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
 
                 dirty = true;
 
-            }
-            else if (currentStack.getCount() != lastStack.getCount()) {
+            } else if (currentStack.getCount() != lastStack.getCount()) {
 
                 lastStack.setCount(currentStack.getCount());
                 dirty = true;
@@ -351,9 +350,6 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
 
         return dirty;
     }
-
-
-
 
 
 }
