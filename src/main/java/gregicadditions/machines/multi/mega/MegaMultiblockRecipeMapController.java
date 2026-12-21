@@ -132,11 +132,11 @@ public abstract class MegaMultiblockRecipeMapController extends LargeSimpleRecip
                 minMultiplier = this.getMinRatioItem(countIngredients, matchingRecipe, maxParallel);
             }
 
-            Object2IntMap<String> countFluid = new Object2IntOpenHashMap<>();
             if (!matchingRecipe.getFluidInputs().isEmpty()) {
 
-                this.findFluid(countFluid, fluidInputs);
-                minMultiplier = this.getMinRatioFluid(countFluid, matchingRecipe, maxParallel);
+                int fluidMultiplier = getMinRatioFluid(fluidInputs, matchingRecipe, maxParallel);
+
+                minMultiplier = Math.min(minMultiplier, fluidMultiplier);
             }
 
             if (minMultiplier == Integer.MAX_VALUE) {

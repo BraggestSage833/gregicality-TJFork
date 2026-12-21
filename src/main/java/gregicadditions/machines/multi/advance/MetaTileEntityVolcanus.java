@@ -168,12 +168,11 @@ public class MetaTileEntityVolcanus extends MetaTileEntityElectricBlastFurnace {
                 minMultiplier = Math.min(maxItemsLimit, this.getMinRatioItem(countIngredients, matchingRecipe, maxItemsLimit));
             }
 
-            Object2IntMap<String> countFluid = new Object2IntOpenHashMap<>();
             if (!matchingRecipe.getFluidInputs().isEmpty()) {
 
+                int fluidMultiplier = getMinRatioFluid(fluidInputs, matchingRecipe, maxItemsLimit);
 
-                this.findFluid(countFluid, fluidInputs);
-                minMultiplier = Math.min(minMultiplier, this.getMinRatioFluid(countFluid, matchingRecipe, maxItemsLimit));
+                minMultiplier = Math.min(minMultiplier, fluidMultiplier);
             }
 
             if (minMultiplier == Integer.MAX_VALUE) {

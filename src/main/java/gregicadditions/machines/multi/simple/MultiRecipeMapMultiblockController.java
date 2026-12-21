@@ -256,16 +256,20 @@ public abstract class MultiRecipeMapMultiblockController extends LargeSimpleReci
 
         @Override
         protected Recipe createRecipe(long maxVoltage, IItemHandlerModifiable inputs, IMultipleTankHandler fluidInputs, Recipe matchingRecipe) {
-            int maxItemsLimit = this.getStack();
             int EUt;
             int duration;
-            int currentTier = getOverclockingTier(maxVoltage);
-            int tierNeeded;
-            int minMultiplier = Integer.MAX_VALUE;
+            int maxItemsLimit = this.getStack();
 
-            tierNeeded = Math.max(1, GAUtility.getTierByVoltage(matchingRecipe.getEUt()));
-            maxItemsLimit *= currentTier - tierNeeded;
-            maxItemsLimit = Math.max(1, maxItemsLimit);
+            int currentTier = getOverclockingTier(maxVoltage);
+
+            int tierNeeded = Math.max(1, GAUtility.getTierByVoltage(matchingRecipe.getEUt()));
+
+            long calculatedLimit = (long) maxItemsLimit * (currentTier - tierNeeded);
+
+            maxItemsLimit = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, calculatedLimit));
+
+            int minMultiplier = maxItemsLimit;
+
             if (maxItemsLimit == 1) {
                 return matchingRecipe;
             }
@@ -276,15 +280,13 @@ public abstract class MultiRecipeMapMultiblockController extends LargeSimpleReci
                 minMultiplier = Math.min(maxItemsLimit, this.getMinRatioItem(countIngredients, matchingRecipe, maxItemsLimit));
             }
 
-            Object2IntMap<String> countFluid = new Object2IntOpenHashMap<>();
             if (!matchingRecipe.getFluidInputs().isEmpty()) {
 
-                this.findFluid(countFluid, fluidInputs);
-                minMultiplier = Math.min(minMultiplier, this.getMinRatioFluid(countFluid, matchingRecipe, maxItemsLimit));
-            }
+                int fluidMultiplier = getMinRatioFluid(fluidInputs, matchingRecipe, maxItemsLimit);
 
-            if (minMultiplier == Integer.MAX_VALUE) {
-                GALog.logger.error("Cannot calculate ratio of items for multi-recipe multiblocks");
+                minMultiplier = Math.min(minMultiplier, fluidMultiplier);}
+
+            if (minMultiplier <= 0) {
                 return null;
             }
 

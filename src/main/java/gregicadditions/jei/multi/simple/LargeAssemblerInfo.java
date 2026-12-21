@@ -33,12 +33,17 @@ public class LargeAssemblerInfo extends MultiblockInfoPage {
         return GATileEntities.LARGE_ASSEMBLER;
     }
 
+
     @Override
     public MultiblockShapeInfo getMatchingShapes(int extent) {
         MultiblockShapeInfo.Builder builder = MultiblockShapeInfo.builder()
                 .aisle("EOXX", "OXXX", "IXXX", "FXXX")
                 .aisle("MXXX", "SCRX", "XPPX", "XXXX");
-         return builder.aisle("XXXX", "XXXX", "XXXX", "XXXX")
+
+        for (int j = 0; j < extent; j++) {
+            builder.aisle("XXXX", "RCPX", "G#PX", "GGGX");
+        }
+        return builder.aisle("XXXX", "XXXX", "XXXX", "XXXX")
                 .where('S', GATileEntities.LARGE_ASSEMBLER, EnumFacing.WEST)
                 .where('X', GAMetaBlocks.MUTLIBLOCK_CASING.getState(GAMultiblockCasing.CasingType.LARGE_ASSEMBLER))
                 .where('R', GAChannelRegistry.ROBOT_ARM, GAMetaBlocks.ROBOT_ARM_CASING.getState(RobotArmCasing.CasingType.values()[0]))
