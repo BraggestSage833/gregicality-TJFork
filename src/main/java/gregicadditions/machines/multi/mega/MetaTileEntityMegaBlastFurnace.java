@@ -129,6 +129,10 @@ public class MetaTileEntityMegaBlastFurnace extends MegaMultiblockRecipeMapContr
     @Override
     protected void formStructure(PatternMatchContext context) {
         super.formStructure(context);
+        this.activeStates.clear();
+        this.activeStates.addAll(context.getOrDefault("activeStates", new HashSet<>()));
+        this.activeStates.clear();
+        this.activeStates.addAll(context.getOrDefault("activeStates", new HashSet<>()));
         blastFurnaceTemperature = context.getOrDefault("blastFurnaceTemperature", 0);
 
         int energyTier = GAUtility.getTierByVoltage(getEnergyContainer().getInputVoltage());
@@ -138,12 +142,12 @@ public class MetaTileEntityMegaBlastFurnace extends MegaMultiblockRecipeMapContr
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
         this.blastFurnaceTemperature = 0;
         this.bonusTemperature = 0;
         this.activeStates.clear();
     }
-
     public Predicate<BlockWorldState> heatingCoilPredicate() {
         return blockWorldState -> {
             IBlockState blockState = blockWorldState.getBlockState();
@@ -243,23 +247,6 @@ public class MetaTileEntityMegaBlastFurnace extends MegaMultiblockRecipeMapContr
         return this.blastFurnaceTemperature;
     }
 
-    @Override
-    public void writeInitialSyncData(PacketBuffer buf) {
-        super.writeInitialSyncData(buf);
-    }
-
-    @Override
-    public void receiveInitialSyncData(PacketBuffer buf) {
-        super.receiveInitialSyncData(buf);
-
-    }
-
-    @Override
-    public void receiveCustomData(int dataId, PacketBuffer buf) {
-        super.receiveCustomData(dataId, buf);
-
-    }
-
 
 
     private void replaceCoilsAsActive(boolean active) {
@@ -272,10 +259,9 @@ public class MetaTileEntityMegaBlastFurnace extends MegaMultiblockRecipeMapContr
 
     @Override
     public void onRemoval() {
+        replaceCoilsAsActive(false);
+        activeStates.clear();
         super.onRemoval();
-        if (!this.getWorld().isRemote) {
-            this.replaceCoilsAsActive(false);
-        }
     }
 
     protected static class MegaBlastFurnaceRecipeLogic extends MegaMultiblockRecipeLogic {

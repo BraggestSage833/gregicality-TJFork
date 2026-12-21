@@ -84,8 +84,10 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.ordinal() + 1;
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
                 return true;
             }
             return false;
@@ -106,8 +108,10 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
             int heatingCoilLevel = coilType.ordinal() + 8;
             int currentCoilLevel = blockWorldState.getMatchContext().getOrPut("heatingCoilLevel", heatingCoilLevel);
             if (currentCoilDiscount == heatingCoilDiscount && heatingCoilLevel == currentCoilLevel) {
-                if (blockWorldState.getWorld() != null)
-                    this.activeStates.add(blockWorldState.getPos());
+                if (blockWorldState.getWorld() != null) {
+                    Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+                    positions.add(blockWorldState.getPos());
+                }
                 return true;
             }
             return false;
@@ -183,14 +187,6 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
         tooltip.add(I18n.format("gtadditions.multiblock.pyrolyse_oven.tooltip.2"));
     }
 
-
-    private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActive) {
-        buffer.writeBoolean(isActive);
-        buffer.writeInt(this.activeStates.size());
-        for (BlockPos pos : this.activeStates) {
-            buffer.writeBlockPos(pos);
-        }
-    }
 
 
     private void replaceCoilsAsActive(boolean active) {

@@ -305,22 +305,19 @@ public class MetaTileEntityMultiFurnace extends GARecipeMapMultiblockController 
                     int craftsUntilMax = itemsLeftUntilMax / inputIngredient.getCount();
                     int recipeMultiplier = Math.min(craftsPossible, craftsUntilMax);
 
-                    // copy the outputs list so we don't mutate it yet
-                    ArrayList<ItemStack> temp = new ArrayList<>(recipeOutputs);
+                    ArrayList<ItemStack> newOutputs = new ArrayList<>();
+                    computeOutputItemStacks(newOutputs, matchingRecipe.getOutputs().get(0), recipeMultiplier);
 
-                    // Process the stacks to see how many items this makes
-                    computeOutputItemStacks(temp, matchingRecipe.getOutputs().get(0), recipeMultiplier);
+                    ArrayList<ItemStack> combinedOutputs = new ArrayList<>(recipeOutputs);
+                    combinedOutputs.addAll(newOutputs);
 
-                    // determine if there is enough room in the output to fit all of this
-                    boolean canFitOutputs = InventoryUtils.simulateItemStackMerge(temp, this.getOutputInventory());
+                    boolean canFitOutputs = InventoryUtils.simulateItemStackMerge(combinedOutputs, this.getOutputInventory());
 
-                    // if there isn't, we can't process this recipe.
-                    if (!canFitOutputs)
+                    if (!canFitOutputs) {
                         break;
+                    }
 
-                    // otherwise, let's add the new output items and keep going
-                    temp.removeAll(recipeOutputs);
-                    recipeOutputs.addAll(temp);
+                    recipeOutputs.addAll(newOutputs);
 
                     // Add the ingredients to the list of things to smelt.
                     recipeInputs.add(new CountableIngredient(inputIngredient.getIngredient(),

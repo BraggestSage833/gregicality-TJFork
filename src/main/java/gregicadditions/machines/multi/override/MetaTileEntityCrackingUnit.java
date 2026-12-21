@@ -94,6 +94,7 @@ public class MetaTileEntityCrackingUnit extends GARecipeMapMultiblockController 
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
         this.heatingCoilTier = 0;
         this.activeStates.clear();

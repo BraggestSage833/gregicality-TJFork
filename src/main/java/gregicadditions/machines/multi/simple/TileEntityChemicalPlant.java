@@ -101,8 +101,10 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 			int reactorCoilTemperature = coilType.getCoilTemperature();
 			int currentTemperature = blockWorldState.getMatchContext().getOrPut("blastFurnaceTemperature", reactorCoilTemperature);
 			if (currentTemperature == reactorCoilTemperature) {
-				if (blockWorldState.getWorld() != null)
-					this.activeStates.add(blockWorldState.getPos());
+				if (blockWorldState.getWorld() != null) {
+					Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+					positions.add(blockWorldState.getPos());
+				}
 				return true;
 			}
 			return false;
@@ -122,8 +124,10 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 			int currentTemperature = blockWorldState.getMatchContext().getOrPut("blastFurnaceTemperature", blastFurnaceTemperature);
 			GAHeatingCoil.CoilType currentCoilType = blockWorldState.getMatchContext().getOrPut("gaCoilType", coilType);
 			if (currentTemperature == blastFurnaceTemperature && coilType.equals(currentCoilType)) {
-				if (blockWorldState.getWorld() != null)
-					this.activeStates.add(blockWorldState.getPos());
+				if (blockWorldState.getWorld() != null) {
+					Set<BlockPos> positions = blockWorldState.getMatchContext().getOrCreate("activeStates", HashSet::new);
+					positions.add(blockWorldState.getPos());
+				}
 				return true;
 			}
 			return false;
@@ -196,8 +200,10 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 
 	@Override
 	public void invalidateStructure() {
+		replaceCoilsAsActive(false);
 		super.invalidateStructure();
 		this.energyBonus = 0;
+		this.activeStates.clear();
 	}
 
 	public int getEnergyBonus() {
@@ -237,45 +243,6 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 		tooltip.add(I18n.format("gtadditions.multiblock.large_chemical_reactor.tooltip.3"));
 	}
 
-	@Override
-	public void writeInitialSyncData(PacketBuffer buf) {
-		super.writeInitialSyncData(buf);
-		buf.writeInt(this.energyBonus);
-	}
-
-	@Override
-	public void receiveInitialSyncData(PacketBuffer buf) {
-		super.receiveInitialSyncData(buf);
-		this.energyBonus = buf.readInt();
-		this.readActiveBlockPacket(buf);
-	}
-
-	@Override
-	public void receiveCustomData(int dataId, PacketBuffer buf) {
-		super.receiveCustomData(dataId, buf);
-		if (dataId == 128) {
-			this.readActiveBlockPacket(buf);
-		}
-	}
-
-
-	private void readActiveBlockPacket(PacketBuffer buffer) {
-		boolean isActive = buffer.readBoolean();
-		int size = buffer.readInt();
-		for (int i = 0; i < size; i++) {
-			BlockPos pos = buffer.readBlockPos();
-			IBlockState state = this.getWorld().getBlockState(pos);
-			Block block = state.getBlock();
-			if (block instanceof BlockWireCoil) {
-				state = state.withProperty(BlockFireboxCasing.ACTIVE, isActive);
-				this.getWorld().setBlockState(pos, state);
-			} else if (block instanceof GAHeatingCoil) {
-				state = state.withProperty(GAHeatingCoil.ACTIVE, isActive);
-				this.getWorld().setBlockState(pos, state);
-			}
-		}
-	}
-
 	private void replaceCoilsAsActive(boolean active) {
 		ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockFireboxCasing.ACTIVE, active,
 				state -> state.getBlock() instanceof BlockWireCoil);
@@ -286,11 +253,9 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 
 	@Override
 	public void onRemoval() {
+		replaceCoilsAsActive(false);
+		activeStates.clear();
 		super.onRemoval();
-		if (!this.getWorld().isRemote) {
-			this.replaceCoilsAsActive(false);
-			activeStates.clear();
-		}
 	}
 
 	protected static class AdvancedChemicalReactorWorkableHandler extends MultiRecipeMapMultiblockRecipeLogic {
@@ -305,25 +270,12 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 		}
 
 		@Override
-		protected int getMinRatioItem(Set<ItemStack> countIngredients, Recipe r, int maxItemsLimit) {
-			if (((TileEntityChemicalPlant) metaTileEntity).getRecipeMapIndex() == 1)
+		protected int getMinRatioItem(Set<ItemStack> countIngredients, Recipe recipe, int maxItemsLimit) {
+			if (((TileEntityChemicalPlant) metaTileEntity).getRecipeMapIndex() == 1) {
 				return 1;
-			int minMultiplier = Integer.MAX_VALUE;
-			for (CountableIngredient ci : r.getInputs()) {
-				if (ci.getCount() == 0) {
-					continue;
-				}
-				for (ItemStack wholeItemStack : countIngredients) {
-					if (ci.getIngredient().apply(wholeItemStack)) {
-						int ratio = Math.min(maxItemsLimit, wholeItemStack.getCount() / ci.getCount());
-						if (ratio < minMultiplier) {
-							minMultiplier = ratio;
-						}
-						break;
-					}
-				}
 			}
-			return minMultiplier;
+
+			return super.getMinRatioItem(countIngredients, recipe, maxItemsLimit);
 		}
 
 		@Override
