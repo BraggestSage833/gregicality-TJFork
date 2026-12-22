@@ -128,23 +128,24 @@ public class MetaTileEntityIndustrialPrimitiveBlastFurnace extends MultiblockWit
     }
 
     private boolean consumeFuel() {
-        if (fuelUnitsLeft > 0) {
+        if (fuelUnitsLeft > 0) return true;
+
+        for (int slot = 0; slot < inputInventory.getSlots(); slot++) {
+            ItemStack itemStack = inputInventory.getStackInSlot(slot);
+            float fuelUnits = getFuelUnits(itemStack);
+
+            if (fuelUnits <= 0) continue;
+
+            fuelUnitsLeft = fuelUnits * efficiency / 100.0f;
+            itemStack.shrink(1);
+            markDirty();
             return true;
         }
-        List<ItemStack> fuelStacks = IntStream.range(0, inputInventory.getSlots())
-                .mapToObj(value -> inputInventory.getStackInSlot(value))
-                .filter(itemStack -> OreDictUnifier.getMaterial(itemStack) != null)
-                .filter(itemStack -> MATERIAL_FUEL_MAP.containsKey(OreDictUnifier.getMaterial(itemStack).material)).collect(Collectors.toList());
 
-        if (fuelStacks.isEmpty()) {
-            finishCurrentRecipe(true);
-            return false;
-        }
-        ItemStack itemStack = fuelStacks.get(0);
-        fuelUnitsLeft = getFuelUnits(itemStack) * efficiency / 100;
-        itemStack.shrink(1);
-        return true;
+        finishCurrentRecipe(true);
+        return false;
     }
+
 
     private PrimitiveBlastFurnaceRecipe getOrRefreshRecipe(ItemStack inputStack) {
         PrimitiveBlastFurnaceRecipe currentRecipe = null;
@@ -175,29 +176,25 @@ public class MetaTileEntityIndustrialPrimitiveBlastFurnace extends MultiblockWit
     }
 
     private boolean tryPickNewRecipe() {
-        ItemStack inputStack = IntStream.range(0, inputInventory.getSlots())
-                .mapToObj(value -> inputInventory.getStackInSlot(value))
-                .filter(itemStack -> OreDictUnifier.getMaterial(itemStack) != null)
-                .filter(itemStack -> !MATERIAL_FUEL_MAP.containsKey(OreDictUnifier.getMaterial(itemStack).material))
-                .findFirst().orElse(null);
+        for (int slot = 0; slot < inputInventory.getSlots(); slot++) {
+            ItemStack inputStack = inputInventory.getStackInSlot(slot);
 
-        if (inputStack == null || inputStack.isEmpty()) {
-            return false;
-        }
+            if (inputStack.isEmpty() || getFuelUnits(inputStack) > 0) continue;
 
-        PrimitiveBlastFurnaceRecipe currentRecipe = getOrRefreshRecipe(inputStack);
-        if (currentRecipe != null && setupRecipe(inputStack, Integer.MAX_VALUE, currentRecipe)) {
-            if (!consumeFuel()) {
-                return false;
-            }
+            PrimitiveBlastFurnaceRecipe currentRecipe = getOrRefreshRecipe(inputStack);
+            if (currentRecipe == null || !setupRecipe(inputStack, Integer.MAX_VALUE, currentRecipe)) continue;
+
+            if (!consumeFuel()) return false;
 
             inputStack.shrink(currentRecipe.getInput().getCount());
             this.maxProgressDuration = currentRecipe.getDuration();
             this.currentProgress = 0;
+
             NonNullList<ItemStack> outputs = NonNullList.create();
             outputs.add(currentRecipe.getOutput().copy());
             outputs.add(getAshForRecipeFuelConsumption(currentRecipe.getFuelAmount()));
             this.outputsList = outputs;
+
             markDirty();
             return true;
         }
