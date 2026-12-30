@@ -256,7 +256,7 @@ public abstract class MultiRecipeMapMultiblockController extends LargeSimpleReci
 
         @Override
         protected Recipe createRecipe(long maxVoltage, IItemHandlerModifiable inputs, IMultipleTankHandler fluidInputs, Recipe matchingRecipe) {
-            int EUt;
+            long EUt;
             int duration;
             int maxItemsLimit = this.getStack();
 

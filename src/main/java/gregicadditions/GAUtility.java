@@ -2,6 +2,7 @@ package gregicadditions;
 
 
 import gregicadditions.utils.GALog;
+import gregtech.api.GTValues;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.recipes.CountableIngredient;
 import gregtech.api.recipes.Recipe;
@@ -122,6 +123,12 @@ public class GAUtility {
                 drops.add(outputStack);
             }
         }
+    }
+    public static byte getOCTierByVoltage(long voltage) {
+        if (voltage <= GTValues.V[GTValues.ULV]) {
+            return GTValues.ULV;
+        }
+        return (byte) ((62 - Long.numberOfLeadingZeros(voltage - 1)) >> 1);
     }
     public static final String[] TIER_COLOR = new String[] {
             TextFormatting.RED.toString(), // ULV, 0

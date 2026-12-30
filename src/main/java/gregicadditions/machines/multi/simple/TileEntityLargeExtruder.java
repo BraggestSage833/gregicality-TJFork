@@ -1,6 +1,7 @@
 package gregicadditions.machines.multi.simple;
 
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.item.components.PistonCasing;
 import gregicadditions.item.metal.MetalCasing1;
@@ -80,7 +81,9 @@ public class TileEntityLargeExtruder extends LargeSimpleRecipeMapMultiblockContr
 		super.formStructure(context);
 		PistonCasing.CasingType piston = context.getOrDefault("Piston", PistonCasing.CasingType.PISTON_LV);
 		int min = piston.getTier();
-		maxVoltage = (long) (Math.pow(4, min) * 8);
+		if (min < GAValues.MAX) {
+			this.maxVoltage = 8L << min * 2;
+		}
 	}
 
 	@Nonnull

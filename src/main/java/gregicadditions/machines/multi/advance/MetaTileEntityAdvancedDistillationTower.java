@@ -136,7 +136,7 @@ public class MetaTileEntityAdvancedDistillationTower extends MultiRecipeMapMulti
         protected Recipe createRecipe(long maxVoltage, IItemHandlerModifiable inputs, IMultipleTankHandler fluidInputs, Recipe matchingRecipe) {
 //            int maxItemsLimit = this.getStack(); code below will set the stack based on mode
             int maxItemsLimit = 1;
-            int EUt;
+            long EUt;
             int duration;
             int currentTier = getOverclockingTier(maxVoltage);
             int tierNeeded;

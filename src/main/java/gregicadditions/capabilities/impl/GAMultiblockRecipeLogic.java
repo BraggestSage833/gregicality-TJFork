@@ -57,40 +57,38 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
     }
 
     @Override
-    protected int[] calculateOverclock(int EUt, long voltage, int duration) {
-        int numMaintenanceProblems = (this.metaTileEntity instanceof GARecipeMapMultiblockController) ?
-                ((GARecipeMapMultiblockController) metaTileEntity).getNumProblems() : 0;
+    protected long[] calculateOverclock(long EUt, long voltage, int duration) {
+        int numMaintenanceProblems = (this.metaTileEntity instanceof GARecipeMapMultiblockController) ? ((GARecipeMapMultiblockController) metaTileEntity).getNumProblems() : 0;
 
         double maintenanceDurationMultiplier = 1.0 + (0.2 * numMaintenanceProblems);
-        int durationModified = (int) (duration * maintenanceDurationMultiplier);
 
-        if (!allowOverclocking) {
-            return new int[]{EUt, durationModified};
+        int durationModified = Math.max(1, (int) Math.min(Integer.MAX_VALUE, duration * maintenanceDurationMultiplier));
+
+        if (!allowOverclocking || voltage <= 0 || EUt == Long.MIN_VALUE) {
+            previousRecipeDuration = durationModified;
+            return new long[]{EUt, durationModified};
         }
+
         boolean negativeEU = EUt < 0;
-        int tier = getOverclockingTier(voltage);
-        if (GAValues.V[tier] <= EUt || tier == 0)
-            return new int[]{EUt, durationModified};
-        if (negativeEU)
-            EUt = -EUt;
-        int resultEUt = EUt;
+        long resultEUt = Math.abs(EUt);
         double resultDuration = durationModified;
-        //do not overclock further if duration is already too small
-        while (resultDuration >= 1 && resultEUt <= GAValues.V[tier - 1]) {
-            resultEUt *= 4;
+
+        // Do not overclock recipes already exceeding available voltage.
+        if (resultEUt > voltage) {
+            previousRecipeDuration = durationModified;
+            return new long[]{EUt, durationModified};
+        }
+
+
+        while (resultDuration >= 1.0 && resultEUt <= voltage / 4L) {
+            resultEUt *= 4L;
             resultDuration /= 2.8;
         }
-        if (resultDuration <= 0) {
-            resultDuration = 1;
+        int finalDuration = Math.max(1, (int) Math.ceil(resultDuration));
 
-        }
-        previousRecipeDuration = (int) resultDuration;
-        return new int[]{negativeEU ? -resultEUt : resultEUt, (int) Math.ceil(resultDuration)};
-    }
+        previousRecipeDuration = finalDuration;
 
-    @Override
-    protected int getOverclockingTier(long voltage) {
-        return GAUtility.getTierByVoltage(voltage);
+        return new long[]{negativeEU ? -resultEUt : resultEUt, finalDuration};
     }
 
     @Override
@@ -254,29 +252,24 @@ public class GAMultiblockRecipeLogic extends MultiblockRecipeLogic {
     }
 
     protected boolean setupAndConsumeRecipeInputs(Recipe recipe, int index) {
-        this.lastRecipe = recipe;
         RecipeMapMultiblockController controller = (RecipeMapMultiblockController) metaTileEntity;
         if (controller.checkRecipe(recipe, false)) {
-            int[] resultOverclock = calculateOverclock(recipe.getEUt(), recipe.getDuration());
+            long[] resultOverclock = calculateOverclock(recipe.getEUt(), this.getMaxVoltage(), recipe.getDuration());
             long totalEUt = (long) resultOverclock[0] * resultOverclock[1];
             IItemHandlerModifiable importInventory = getInputBuses().get(index);
-            IItemHandlerModifiable exportInventory = getOutputInventory();
             IMultipleTankHandler importFluids = getInputTank();
-            IMultipleTankHandler exportFluids = getOutputTank();
-            if (!(totalEUt >= 0 ? getEnergyStored() >= (totalEUt > getEnergyCapacity() / 2 ? resultOverclock[0] : totalEUt) :
+            boolean setup = (totalEUt >= 0 ? getEnergyStored() >= (totalEUt > getEnergyCapacity() / 2 ? resultOverclock[0] : totalEUt) :
                     (getEnergyStored() - resultOverclock[0] <= getEnergyCapacity())) &&
-                    recipe.matchesFound(true, importInventory, importFluids))
-                return false;
-            boolean canFit = (!this.checkOutputsFitBeforeStarting || (MetaTileEntity.addItemsToItemHandler(exportInventory, true, recipe.getAllItemOutputs(exportInventory.getSlots())) &&
-                    MetaTileEntity.addFluidsToFluidHandler(exportFluids, true, recipe.getFluidOutputs()))) &&
                     recipe.matchesFound(true, importInventory, importFluids);
-            if (!canFit) {
-                this.lastRecipe = null; // prevent back stuffing lag
-            } else controller.checkRecipe(recipe, true);
-            return canFit;
+
+            if (setup) {
+                controller.checkRecipe(recipe, true);
+                return true;
+            }
         }
         return false;
     }
+
     // new helper methods
 
     protected boolean checkFluidsDirty(IMultipleTankHandler fluidInputs) {

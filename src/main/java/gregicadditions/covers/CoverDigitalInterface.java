@@ -132,7 +132,7 @@ public class CoverDigitalInterface extends CoverBehavior implements IRenderMetaT
     private final List<Long> inputEnergyList = new ArrayList<>();
     private final List<Long> outputEnergyList = new ArrayList<>();
     private int progress = 0;
-    private int maxProgress = 0;
+    private long maxProgress = 0;
     private boolean isActive = true;
     private boolean isWorkingEnable = false;
     private long lastClickTime;
@@ -306,7 +306,7 @@ public class CoverDigitalInterface extends CoverBehavior implements IRenderMetaT
             packetBuffer.writeLong(outputEnergyList.get(i));
         }
         packetBuffer.writeInt(progress);
-        packetBuffer.writeInt(maxProgress);
+        packetBuffer.writeLong(maxProgress);
         packetBuffer.writeBoolean(isActive);
         packetBuffer.writeBoolean(isWorkingEnable);
     }
@@ -640,7 +640,7 @@ public class CoverDigitalInterface extends CoverBehavior implements IRenderMetaT
             IWorkable workable = this.getMachineCapability();
             if (workable != null) {
                 int progress = workable.getProgress();
-                int maxProgress = workable.getMaxProgress();
+                long maxProgress = workable.getMaxProgress();
                 boolean isActive = workable.isActive();
                 boolean isWorkingEnable = workable.isWorkingEnabled();
                 if (isActive != this.isActive || isWorkingEnable != this.isWorkingEnable || this.progress != progress || this.maxProgress != maxProgress) {
@@ -650,7 +650,7 @@ public class CoverDigitalInterface extends CoverBehavior implements IRenderMetaT
                     this.isActive = isActive;
                     writeUpdateData(6, packetBuffer -> {
                         packetBuffer.writeInt(progress);
-                        packetBuffer.writeInt(maxProgress);
+                        packetBuffer.writeLong(maxProgress);
                         packetBuffer.writeBoolean(isActive);
                         packetBuffer.writeBoolean(isWorkingEnable);
                     });

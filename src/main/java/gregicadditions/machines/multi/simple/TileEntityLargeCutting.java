@@ -1,6 +1,7 @@
 package gregicadditions.machines.multi.simple;
 
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.item.components.ConveyorCasing;
 import gregicadditions.item.components.MotorCasing;
@@ -85,7 +86,9 @@ public class TileEntityLargeCutting extends MultiRecipeMapMultiblockController {
 		MotorCasing.CasingType motor = context.getOrDefault("Motor", MotorCasing.CasingType.MOTOR_LV);
 		ConveyorCasing.CasingType conveyor = context.getOrDefault("Conveyor", ConveyorCasing.CasingType.CONVEYOR_LV);
 		int min = Collections.min(Arrays.asList(motor.getTier(), conveyor.getTier()));
-		maxVoltage = (long) (Math.pow(4, min) * 8);
+		if (min < GAValues.MAX) {
+			this.maxVoltage = 8L << min * 2;
+		}
 	}
 
 	@Override

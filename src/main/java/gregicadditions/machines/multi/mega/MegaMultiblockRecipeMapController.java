@@ -120,7 +120,7 @@ public abstract class MegaMultiblockRecipeMapController extends LargeSimpleRecip
 
         @Override
         protected Recipe createRecipe(long maxVoltage, IItemHandlerModifiable inputs, IMultipleTankHandler fluidInputs, Recipe matchingRecipe) {
-            int EUt;
+            long EUt;
             double  duration;
             int minMultiplier = Integer.MAX_VALUE;
             int tier = getOverclockingTier(maxVoltage);

@@ -18,8 +18,11 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fluids.FluidStack;
 import org.apache.commons.lang3.ArrayUtils;
+import gregtech.api.GTValues;
+import java.math.BigInteger;
 
 import javax.annotation.Nonnull;
 import java.util.*;
@@ -135,12 +138,44 @@ public class GARecipeWrapper implements IRecipeWrapper {
 
     @Override
     public void drawInfo(Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) {
-        int yPosition = recipeHeight - getPropertyListHeight();
-        minecraft.fontRenderer.drawString(I18n.format("gregtech.recipe.total", Math.abs((long) recipe.getEUt()) * recipe.getDuration()), 0, yPosition, 0x111111);
-        minecraft.fontRenderer.drawString(I18n.format(recipe.getEUt() >= 0 ? "gregtech.recipe.eu" : "gregtech.recipe.eu_inverted", Math.abs(recipe.getEUt()), getMinTierForVoltage(recipe.getEUt())), 0, yPosition += lineHeight, 0x111111);
-        minecraft.fontRenderer.drawString(I18n.format("gregtech.recipe.duration", recipe.getDuration() / 20f), 0, yPosition += lineHeight, 0x111111);
+        long recipeEUt = recipe.getEUt();
+
+        BigInteger absoluteEUt = BigInteger.valueOf(recipeEUt).abs();
+        BigInteger totalEU = absoluteEUt.multiply(BigInteger.valueOf(recipe.getDuration()));
+
+        String tier = getMinTierForVoltage(recipeEUt);
+        String totalText = I18n.format("gregtech.recipe.total", totalEU);
+        String usageText = I18n.format(recipeEUt >= 0 ? "gregtech.recipe.eu" : "gregtech.recipe.eu_inverted", absoluteEUt, tier);
+        String durationText = I18n.format("gregtech.recipe.duration", recipe.getDuration() / 20f);
+
+        boolean isMaxPlus = tier.contains(GTValues.MAX_PLUS);
+        int maxWidth = recipeWidth - 8;
+
+        boolean wrapTotal = minecraft.fontRenderer.getStringWidth(totalText) > maxWidth;
+        int additionalLines = (wrapTotal ? 1 : 0) + (isMaxPlus ? 1 : 0);
+        int yPosition = recipeHeight - getPropertyListHeight() - additionalLines * lineHeight;
+
+        if (wrapTotal) {
+            String totalLabel = I18n.format("gregtech.recipe.total", 0).replace("0", "").trim();
+            minecraft.fontRenderer.drawString(totalLabel, 0, yPosition, 0x111111);
+            minecraft.fontRenderer.drawString(totalEU.toString() + " EU", 0, yPosition += lineHeight, 0x111111);
+        } else {
+            minecraft.fontRenderer.drawString(totalText, 0, yPosition, 0x111111);
+        }
+
+        if (isMaxPlus) {
+            String usageWithoutTier = I18n.format(recipeEUt >= 0 ? "gregtech.recipe.eu" : "gregtech.recipe.eu_inverted", absoluteEUt, "");
+            usageWithoutTier = usageWithoutTier.replace("()", "").trim();
+
+            minecraft.fontRenderer.drawString(usageWithoutTier, 0, yPosition += lineHeight, 0x111111);
+            minecraft.fontRenderer.drawString(TextFormatting.DARK_PURPLE + "(" + tier + TextFormatting.DARK_PURPLE + ")", 0, yPosition += lineHeight, 0x111111);
+        } else {
+            minecraft.fontRenderer.drawString(usageText, 0, yPosition += lineHeight, 0x111111);
+        }
+
+        minecraft.fontRenderer.drawString(durationText, 0, yPosition += lineHeight, 0x111111);
+
         for (Map.Entry<RecipeProperty<?>, Object> propertyEntry : recipe.getRecipePropertyStorage().getRecipeProperties()) {
-            // todo blacklist coils
             if (!propertyEntry.getKey().isHidden()) {
                 propertyEntry.getKey().drawInfo(minecraft, 0, yPosition += lineHeight, 0x111111, propertyEntry.getValue());
             }
@@ -153,12 +188,15 @@ public class GARecipeWrapper implements IRecipeWrapper {
 
 
     public static String getMinTierForVoltage(long voltage) {
-        for (int i = 0; i < GAValues.V.length; ++i) {
-            if (voltage <= GAValues.V[i]) {
-                return GAValues.VN[i];
+        long absoluteVoltage = voltage == Long.MIN_VALUE ? Long.MAX_VALUE : Math.abs(voltage);
+
+        for (int i = 0; i < GTValues.VOC.length && i < GTValues.VN2.length; i++) {
+            if (absoluteVoltage <= GTValues.VOC[i]) {
+                return GTValues.VN2[i];
             }
         }
-        return "";
+
+        return GTValues.VN2[GTValues.VN2.length - 1];
     }
 
     public Int2BooleanMap getIngredientConsumable() {

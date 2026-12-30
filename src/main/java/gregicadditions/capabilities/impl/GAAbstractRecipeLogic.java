@@ -1,9 +1,11 @@
 package gregicadditions.capabilities.impl;
 
 import gregicadditions.GAValues;
+import gregtech.api.GTValues;
 import gregtech.api.capability.impl.AbstractRecipeLogic;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.recipes.RecipeMap;
+import gregtech.api.util.GTUtility;
 
 public abstract class GAAbstractRecipeLogic extends AbstractRecipeLogic {
     public GAAbstractRecipeLogic(MetaTileEntity tileEntity, RecipeMap<?> recipeMap) {
@@ -11,23 +13,24 @@ public abstract class GAAbstractRecipeLogic extends AbstractRecipeLogic {
     }
 
     @Override
-    protected int[] calculateOverclock(int EUt, long voltage, int duration) {
-        if (!allowOverclocking) {
-            return new int[]{EUt, duration};
+    protected long[] calculateOverclock(long EUt, long voltage, int duration) {
+        if (!allowOverclocking || voltage <= 0 || duration <= 0 || EUt == Long.MIN_VALUE) {
+            return new long[]{EUt, duration};
         }
+
         boolean negativeEU = EUt < 0;
-        int tier = getOverclockingTier(voltage);
-        if (GAValues.V[tier] <= EUt || tier == 0)
-            return new int[]{EUt, duration};
-        if (negativeEU)
-            EUt = -EUt;
-            int resultEUt = EUt;
-            double resultDuration = duration;
-            //do not overclock further if duration is already too small
-            while (resultDuration >= 1 && resultEUt <= GAValues.V[tier - 1]) {
-                resultEUt *= 4;
-                resultDuration /= 2.8;
-            }
-            return new int[]{negativeEU ? -resultEUt : resultEUt, (int) Math.ceil(resultDuration)};
+        long resultEUt = Math.abs(EUt);
+        double resultDuration = duration;
+
+        // Do not overclock if the recipe already exceeds available voltage.
+        if (resultEUt > voltage) {
+            return new long[]{EUt, duration};
+        }
+        while (resultDuration >= 1.0 && resultEUt <= voltage / 4L) {
+            resultEUt *= 4L;
+            resultDuration /= 2.8;
+        }
+
+        return new long[]{negativeEU ? -resultEUt : resultEUt, Math.max(1, (int) Math.ceil(resultDuration))};
     }
 }

@@ -51,6 +51,8 @@ import gregtech.api.unification.material.Materials;
 import gregtech.common.metatileentities.MetaTileEntities;
 import gregtech.common.metatileentities.electric.MetaTileEntityAirCollector;
 import gregtech.common.metatileentities.electric.MetaTileEntityPump;
+import gregtech.common.metatileentities.electric.multiblockpart.MetaTileEntityEnergyHatch;
+import gregtech.common.metatileentities.electric.multiblockpart.MetaTileEntityItemBus;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -269,6 +271,10 @@ public class GATileEntities {
     public static MetaTileEntityPolymerSynthesizer POLY_SYN;
 
     public static SimpleGeneratorMetaTileEntity DIESEL_GENERATOR_EV;
+
+    public static GAMetaTileEntityEnergyHatch PAST_MAX_IN;
+
+    public static GAMetaTileEntityEnergyHatch PAST_MAX_OUT;
     public static void init() {
 
         ME_STOCKING_BUS = GregTechAPI.registerMetaTileEntity(1104, new MetaTileEntityMEStockingBus(gregtechId("me_stocking_bus"), 16));
@@ -1202,7 +1208,9 @@ public class GATileEntities {
         CRYOGENIC_FREEZER = GregTechAPI.registerMetaTileEntity(4245, new MetaTileEntityCryogenicFreezer(location("cryogenic_freezer")));
         //reserving 6121 for black hole
         POLY_SYN = GregTechAPI.registerMetaTileEntity(4203, new MetaTileEntityPolymerSynthesizer(location("polymer.synthesizer")));
-       DIESEL_GENERATOR_EV = GregTechAPI.registerMetaTileEntity(4204, new SimpleGeneratorWithLossMetaTileEntity(gregtechId("diesel_generator.ev"), RecipeMaps.DIESEL_GENERATOR_FUELS, Textures.DIESEL_GENERATOR_OVERLAY, 4, 60));
+        DIESEL_GENERATOR_EV = GregTechAPI.registerMetaTileEntity(4204, new SimpleGeneratorWithLossMetaTileEntity(gregtechId("diesel_generator.ev"), RecipeMaps.DIESEL_GENERATOR_FUELS, Textures.DIESEL_GENERATOR_OVERLAY, 4, 60));
+        PAST_MAX_IN = GregTechAPI.registerMetaTileEntity(1301, new GAMetaTileEntityEnergyHatch(gregtechId("energy_hatch.input.max+1"), 14,1,576460752303423488L, false));
+        PAST_MAX_OUT = GregTechAPI.registerMetaTileEntity(1302, new GAMetaTileEntityEnergyHatch(gregtechId("energy_hatch.output.max+1"), 14,1,576460752303423488L, true));
     }
 
     public static MetaTileEntity getEnergyHatch(int tier, boolean isOutput) {

@@ -1,6 +1,7 @@
 package gregicadditions.machines.multi.simple;
 
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.item.GAMetaBlocks;
 import gregicadditions.item.GAMultiblockCasing;
@@ -80,7 +81,9 @@ public class TileEntityLargeMixer extends LargeSimpleRecipeMapMultiblockControll
         super.formStructure(context);
         MotorCasing.CasingType motor = context.getOrDefault("Motor", MotorCasing.CasingType.MOTOR_LV);
         int min = motor.getTier();
-        maxVoltage = (long) (Math.pow(4, min) * 8);
+        if (min < GAValues.MAX) {
+            this.maxVoltage = 8L << min * 2;
+        }
     }
 
     @Nonnull

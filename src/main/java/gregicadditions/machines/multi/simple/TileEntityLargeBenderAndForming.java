@@ -1,6 +1,7 @@
 package gregicadditions.machines.multi.simple;
 
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.item.components.MotorCasing;
 import gregicadditions.item.components.PistonCasing;
@@ -105,7 +106,9 @@ public class TileEntityLargeBenderAndForming extends MultiRecipeMapMultiblockCon
         MotorCasing.CasingType motor = context.getOrDefault("Motor", MotorCasing.CasingType.MOTOR_LV);
         PistonCasing.CasingType piston = context.getOrDefault("Piston", PistonCasing.CasingType.PISTON_LV);
         int min = Collections.min(Arrays.asList(motor.getTier(), piston.getTier()));
-        maxVoltage = (long) (Math.pow(4, min) * 8);
+        if (min < GAValues.MAX) {
+            this.maxVoltage = 8L << min * 2;
+        }
     }
 
     @Nonnull

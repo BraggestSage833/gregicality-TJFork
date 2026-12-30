@@ -1,5 +1,6 @@
 package gregicadditions.machines.multi.simple;
 
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.capabilities.impl.GAMultiblockRecipeLogic;
 import gregicadditions.item.components.PumpCasing;
@@ -75,7 +76,9 @@ public class MetaTileEntityPlasmaCondenser extends LargeSimpleRecipeMapMultibloc
     protected void formStructure(PatternMatchContext context) {
         super.formStructure(context);
         PumpCasing.CasingType pump = context.getOrDefault("Pump", PumpCasing.CasingType.PUMP_LV);
-        maxVoltage = (long) (Math.pow(4, pump.getTier()) * 8);
+        if (pump.getTier() < GAValues.MAX) {
+            this.maxVoltage = 8L << pump.getTier() * 2;
+        }
     }
 
     @Override

@@ -68,7 +68,7 @@ public class SteamMultiWorkable extends SteamMultiblockRecipeLogic {
         int currentItemsEngaged = 0;
         final ArrayList<CountableIngredient> recipeInputs = new ArrayList<>();
         final ArrayList<ItemStack> recipeOutputs = new ArrayList<>();
-        int recipeEUt = 0;
+        long recipeEUt = 0;
         int recipeDuration = 1;
         float speedBonusPercent = 0.0F; // Currently unused
 

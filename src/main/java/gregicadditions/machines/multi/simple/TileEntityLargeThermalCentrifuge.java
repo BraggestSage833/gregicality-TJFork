@@ -1,6 +1,7 @@
 package gregicadditions.machines.multi.simple;
 
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.item.GAHeatingCoil;
 import gregicadditions.item.components.MotorCasing;
@@ -146,7 +147,9 @@ public class TileEntityLargeThermalCentrifuge extends LargeSimpleRecipeMapMultib
 		super.formStructure(context);
 		MotorCasing.CasingType motor = context.getOrDefault("Motor", MotorCasing.CasingType.MOTOR_LV);
 		int min = motor.getTier();
-		maxVoltage = (long) (Math.pow(4, min) * 8);
+		if (min < GAValues.MAX) {
+			this.maxVoltage = 8L << min * 2;
+		}
 
 		int temperature = context.getOrDefault("blastFurnaceTemperature", 0);
 
@@ -288,7 +291,7 @@ public class TileEntityLargeThermalCentrifuge extends LargeSimpleRecipeMapMultib
 			long maxVoltage = getMaxVoltage();
 			if (metaTileEntity instanceof TileEntityLargeThermalCentrifuge)
 				maxVoltage = ((TileEntityLargeThermalCentrifuge) metaTileEntity).maxVoltage;
-			int[] resultOverclock = calculateOverclock(recipe.getEUt(), maxVoltage, recipe.getDuration());
+			long[] resultOverclock = calculateOverclock(recipe.getEUt(), maxVoltage, recipe.getDuration());
 			this.progressTime = 1;
 
 			TileEntityLargeThermalCentrifuge metaTileEntity = (TileEntityLargeThermalCentrifuge) getMetaTileEntity();
@@ -297,7 +300,7 @@ public class TileEntityLargeThermalCentrifuge extends LargeSimpleRecipeMapMultib
 			// apply speed bonus
 			resultOverclock[1] -= (int) (resultOverclock[1] * speedBonus * 0.01f);
 
-			setMaxProgress(resultOverclock[1]);
+			setMaxProgress((int) resultOverclock[1]);
 			this.recipeEUt = resultOverclock[0];
 			this.fluidOutputs = GTUtility.copyFluidList(recipe.getFluidOutputs());
 			int tier = getMachineTierForRecipe(recipe);

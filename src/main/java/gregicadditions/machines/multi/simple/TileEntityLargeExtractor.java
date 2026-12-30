@@ -1,6 +1,7 @@
 package gregicadditions.machines.multi.simple;
 
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.client.ClientHandler;
 import gregicadditions.item.GAMetaBlocks;
@@ -86,7 +87,9 @@ public class TileEntityLargeExtractor extends MultiRecipeMapMultiblockController
         PumpCasing.CasingType pump = context.getOrDefault("Pump", PumpCasing.CasingType.PUMP_LV);
         MotorCasing.CasingType motor = context.getOrDefault("Motor", MotorCasing.CasingType.MOTOR_LV);
         int min = Math.min(pump.getTier(), motor.getTier());
-        maxVoltage = (long) (Math.pow(4, min) * 8);
+        if (min < GAValues.MAX) {
+            this.maxVoltage = 8L << min * 2;
+        }
     }
 
     @Override

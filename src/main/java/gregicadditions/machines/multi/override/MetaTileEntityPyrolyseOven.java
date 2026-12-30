@@ -212,7 +212,7 @@ public class MetaTileEntityPyrolyseOven extends GARecipeMapMultiblockController 
         @Override
         protected Recipe createRecipe(long maxVoltage, IItemHandlerModifiable inputs, IMultipleTankHandler fluidInputs, Recipe matchingRecipe) {
             int maxItemsLimit = heatingCoilLevel;
-            int EUt;
+            long EUt;
             int duration;
             int currentTier = getOverclockingTier(maxVoltage);
             int tierNeeded = Math.max(1, GAUtility.getTierByVoltage(matchingRecipe.getEUt()));;

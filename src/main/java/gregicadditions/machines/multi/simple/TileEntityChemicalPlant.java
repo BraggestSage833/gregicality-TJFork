@@ -1,6 +1,7 @@
 package gregicadditions.machines.multi.simple;
 
 import gregicadditions.GAConfig;
+import gregicadditions.GAValues;
 import gregicadditions.capabilities.GregicAdditionsCapabilities;
 import gregicadditions.client.ClientHandler;
 import gregicadditions.item.GAHeatingCoil;
@@ -148,7 +149,9 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 		super.formStructure(context);
 		MotorCasing.CasingType motor = context.getOrDefault("Motor", MotorCasing.CasingType.MOTOR_LV);
 		int min = motor.getTier();
-		maxVoltage = (long) (Math.pow(4, min) * 8);
+		if (min < GAValues.MAX) {
+			this.maxVoltage = 8L << min * 2;
+		}
 
 		int temperature = context.getOrDefault("blastFurnaceTemperature", 0);
 
@@ -283,13 +286,13 @@ public class TileEntityChemicalPlant extends MultiRecipeMapMultiblockController 
 			TileEntityChemicalPlant metaTileEntity = (TileEntityChemicalPlant) getMetaTileEntity();
 			int energyBonus = metaTileEntity.getEnergyBonus();
 
-			int[] resultOverclock = calculateOverclock(recipe.getEUt(), recipe.getDuration());
+			long[] resultOverclock = calculateOverclock(recipe.getEUt(), this.getMaxVoltage(), recipe.getDuration());
 			this.progressTime = 1;
 
 			// apply energy bonus
 			resultOverclock[0] -= (int) (resultOverclock[0] * energyBonus * 0.01f);
 
-			setMaxProgress(resultOverclock[1]);
+			setMaxProgress((int) resultOverclock[1]);
 
 			this.recipeEUt = resultOverclock[0];
 			this.fluidOutputs = GTUtility.copyFluidList(recipe.getFluidOutputs());

@@ -30,15 +30,28 @@ public class GAMetaTileEntityEnergyHatch extends GAMetaTileEntityMultiblockPart 
     private final int amps;
     private final boolean isExportHatch;
     private final IEnergyContainer energyContainer;
-
+    private final long voltage;
     public GAMetaTileEntityEnergyHatch(ResourceLocation metaTileEntityId, int tier, int amps, boolean isExportHatch) {
         super(metaTileEntityId, tier);
         this.isExportHatch = isExportHatch;
         this.amps = amps;
+        this.voltage = GAValues.V[tier];
         if (isExportHatch) {
             this.energyContainer = GAEnergyContainerHandler.emitterContainer(this, GAValues.V[tier] * (long) amps * 128L, GAValues.V[tier], amps);
         } else {
             this.energyContainer = GAEnergyContainerHandler.receiverContainer(this, GAValues.V[tier] * (long) amps * 16L, GAValues.V[tier], amps);
+        }
+    }
+    public GAMetaTileEntityEnergyHatch(ResourceLocation metaTileEntityId, int tier, int amps, long voltage, boolean isExportHatch) {
+        super(metaTileEntityId, tier);
+        this.isExportHatch = isExportHatch;
+        this.amps = amps;
+        this.voltage = voltage;
+
+        if (isExportHatch) {
+            this.energyContainer = GAEnergyContainerHandler.emitterContainer(this, Long.MAX_VALUE, voltage, amps);
+        } else {
+            this.energyContainer = GAEnergyContainerHandler.receiverContainer(this, Long.MAX_VALUE, voltage, amps);
         }
     }
 
@@ -48,7 +61,7 @@ public class GAMetaTileEntityEnergyHatch extends GAMetaTileEntityMultiblockPart 
 
     @Override
     public MetaTileEntity createMetaTileEntity(MetaTileEntityHolder holder) {
-        return new GAMetaTileEntityEnergyHatch(metaTileEntityId, getTier(), amps, isExportHatch);
+        return new GAMetaTileEntityEnergyHatch(metaTileEntityId, getTier(), amps, voltage, isExportHatch);
     }
 
     @Override

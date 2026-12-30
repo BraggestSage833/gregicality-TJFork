@@ -26,31 +26,31 @@ public class GARecipeLogicEnergy extends RecipeLogicEnergy {
         return (byte) Math.min(GAValues.V.length -1, tier);
     }
     @Override
-    protected int[] calculateOverclock(int EUt, long voltage, int duration) {
-        if(!allowOverclocking) {
-            return new int[] {EUt, duration};
+    protected long[] calculateOverclock(long EUt, long voltage, int duration) {
+        if (!allowOverclocking || voltage <= 0 || duration <= 0 || EUt == Long.MIN_VALUE) {
+            return new long[]{EUt, Math.max(1, duration)};
         }
         boolean negativeEU = EUt < 0;
-        int tier = getOverclockingTier(voltage);
-        if (GAValues.V[tier] <= EUt || tier == 0)
-            return new int[]{EUt, duration};
-        if (negativeEU)
-            EUt = -EUt;
-        if (EUt <= 16) {
-            int multiplier = EUt <= 8 ? tier : tier - 1;
-            int resultEUt = EUt * (1 << multiplier) * (1 << multiplier);
-            int resultDuration = duration / (1 << multiplier);
-            return new int[]{negativeEU ? -resultEUt : resultEUt, resultDuration};
+        long resultEUt = Math.abs(EUt);
+        double resultDuration = duration;
+
+        if (resultEUt > voltage) {
+            return new long[]{EUt, duration};
+        }
+
+        if (resultEUt <= 16) {
+            while (resultDuration > 1.0 && resultEUt <= voltage / 4L) {
+                resultEUt *= 4L;
+                resultDuration /= 2.0;
+            }
         } else {
-            int resultEUt = EUt;
-            double resultDuration = duration;
-            //do not overclock further if duration is already too small
-            while (resultDuration >= 3 && resultEUt <= GAValues.V[tier - 1]) {
-                resultEUt *= 4;
+            while (resultDuration >= 3.0 && resultEUt <= voltage / 4L) {
+                resultEUt *= 4L;
                 resultDuration /= 2.8;
             }
-            return new int[]{negativeEU ? -resultEUt : resultEUt, (int) Math.ceil(resultDuration)};
         }
+
+        return new long[]{negativeEU ? -resultEUt : resultEUt, Math.max(1, (int) Math.ceil(resultDuration))};
     }
     protected int getOverclockingTier(long voltage) {
         return getTierByVoltage(voltage);
