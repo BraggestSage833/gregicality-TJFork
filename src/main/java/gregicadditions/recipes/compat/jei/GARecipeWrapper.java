@@ -144,6 +144,7 @@ public class GARecipeWrapper implements IRecipeWrapper {
         BigInteger totalEU = absoluteEUt.multiply(BigInteger.valueOf(recipe.getDuration()));
 
         String tier = getMinTierForVoltage(recipeEUt);
+        String formattedTotal = String.format("%,d", totalEU);
         String totalText = I18n.format("gregtech.recipe.total", totalEU);
         String usageText = I18n.format(recipeEUt >= 0 ? "gregtech.recipe.eu" : "gregtech.recipe.eu_inverted", absoluteEUt, tier);
         String durationText = I18n.format("gregtech.recipe.duration", recipe.getDuration() / 20f);
@@ -158,7 +159,7 @@ public class GARecipeWrapper implements IRecipeWrapper {
         if (wrapTotal) {
             String totalLabel = I18n.format("gregtech.recipe.total", 0).replace("0", "").trim();
             minecraft.fontRenderer.drawString(totalLabel, 0, yPosition, 0x111111);
-            minecraft.fontRenderer.drawString(totalEU.toString() + " EU", 0, yPosition += lineHeight, 0x111111);
+            minecraft.fontRenderer.drawString(formattedTotal + " EU", 0, yPosition += lineHeight, 0x111111);
         } else {
             minecraft.fontRenderer.drawString(totalText, 0, yPosition, 0x111111);
         }

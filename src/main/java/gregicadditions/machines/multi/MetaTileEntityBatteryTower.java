@@ -96,7 +96,14 @@ public class MetaTileEntityBatteryTower extends GAMultiblockWithDisplayBase impl
         maxCapacity =  capacity.min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
         energyInputPerTick = 0;
         energyOutputPerTick = 0;
-        passiveDrain = (long) (GAValues.V[cell.getTier()] * (GAConfig.multis.batteryTower.lossPercentage / 100.0) + (5L * this.getNumProblems() / 100.0));
+
+        BigInteger voltage = BigInteger.valueOf(GAValues.V[cell.getTier()]);
+        BigInteger percentage = BigInteger.valueOf(GAConfig.multis.batteryTower.lossPercentage);
+
+        BigInteger drain = voltage.multiply(percentage).divide(BigInteger.valueOf(100L));
+        drain = drain.add(BigInteger.valueOf(5L * this.getNumProblems()).divide(BigInteger.valueOf(100L)));
+
+        passiveDrain = drain.max(BigInteger.ZERO).min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
     }
 
     @Override
@@ -112,15 +119,17 @@ public class MetaTileEntityBatteryTower extends GAMultiblockWithDisplayBase impl
     @Override
     protected void updateFormedValid() {
         if (!getWorld().isRemote) {
-            long inputEnergyStore = input.getEnergyStored();
-            long energyAddedFromInput = this.addEnergy(inputEnergyStore);
-            energyInputPerTick = Math.abs(input.changeEnergy(-energyAddedFromInput));
-
-            this.changeEnergy(-passiveDrain);
-
-            long bankEnergyStore = this.getEnergyStored();
+            long inputEnergyStore = Math.max(0L, input.getEnergyStored());
+            long availableCapacity = Math.max(0L, maxCapacity - energyStored);
+            long energyToTransfer = Math.min(inputEnergyStore, availableCapacity);
+            long energyAddedFromInput = this.addEnergy(energyToTransfer);
+            energyInputPerTick = -input.changeEnergy(-energyAddedFromInput);
+            if (passiveDrain > 0) {
+                this.changeEnergy(-passiveDrain);
+            }
+            long bankEnergyStore = Math.max(0L, this.getEnergyStored());
             long energyAddedFromBank = output.addEnergy(bankEnergyStore);
-            energyOutputPerTick = Math.abs(this.changeEnergy(-energyAddedFromBank));
+            energyOutputPerTick = -this.changeEnergy(-energyAddedFromBank);
         }
     }
 
@@ -227,11 +236,16 @@ public class MetaTileEntityBatteryTower extends GAMultiblockWithDisplayBase impl
     }
 
     public void setEnergyStored(long energyStored) {
-        GregTechCEHooks.updateCoverDigitalInterface(this, energyStored - this.energyStored);
-        this.energyStored = energyStored;
+        long newEnergy = Math.max(0L, Math.min(energyStored, maxCapacity));
+        if (this.energyStored == newEnergy) {
+            return;
+        }
+        long difference = newEnergy - this.energyStored;
+        GregTechCEHooks.updateCoverDigitalInterface(this, difference);
+        this.energyStored = newEnergy;
         markDirty();
         if (!getWorld().isRemote) {
-            writeCustomData(1, buf -> buf.writeLong(energyStored));
+            writeCustomData(1, buf -> buf.writeLong(newEnergy));
         }
     }
 
@@ -248,15 +262,32 @@ public class MetaTileEntityBatteryTower extends GAMultiblockWithDisplayBase impl
         }
     }
 
+    @Override
     public long changeEnergy(long energyToAdd) {
-        long oldEnergyStored = this.getEnergyStored();
-        long newEnergyStored = this.maxCapacity - oldEnergyStored < energyToAdd ? this.maxCapacity : oldEnergyStored + energyToAdd;
-        if (newEnergyStored < 0L) {
-            newEnergyStored = 0L;
+        long oldEnergyStored = this.energyStored;
+        long newEnergyStored;
+
+        if (energyToAdd > 0) {
+            long availableSpace = Math.max(0L, maxCapacity - oldEnergyStored);
+            newEnergyStored = oldEnergyStored + Math.min(energyToAdd, availableSpace);
+        } else if (energyToAdd < 0) {
+            long energyToRemove = energyToAdd == Long.MIN_VALUE ? Long.MAX_VALUE : -energyToAdd;
+            newEnergyStored = oldEnergyStored - Math.min(oldEnergyStored, energyToRemove);
+
+            if (energyToAdd == Long.MIN_VALUE) {
+                newEnergyStored = 0L;
+            }
+        } else {
+            return 0L;
         }
-        this.setEnergyStored(newEnergyStored);
+
+        if (newEnergyStored != oldEnergyStored) {
+            setEnergyStored(newEnergyStored);
+        }
+
         return newEnergyStored - oldEnergyStored;
     }
+
 
     public long getEnergyInputPerTick() {
         return energyInputPerTick;

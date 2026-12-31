@@ -72,28 +72,36 @@ public class TileEntityLargeTransformer extends MultiblockWithDisplayBase {
 
     @Override
     protected void updateFormedValid() {
-        if (!getWorld().isRemote) {
-            if (output.getEnergyStored() < output.getEnergyCapacity()) {
-                if (!isActive)
-                    setActive(true);
-                if (input.getEnergyStored() < output.getEnergyCapacity() - output.getEnergyStored()) {
-                    long drain = input.getEnergyStored();
-                    output.addEnergy(drain);
-                    input.removeEnergy(drain);
-                    currentDrain += drain;
-                } else {
-                    long left = output.getEnergyCapacity() - output.getEnergyStored();
-                    output.addEnergy(left);
-                    input.removeEnergy(left);
-                    currentDrain += left;
+        if (getWorld().isRemote) {
+            return;
+        }
+        long inputStored = input.getEnergyStored();
+        long outputStored = output.getEnergyStored();
+        long outputCapacity = output.getEnergyCapacity();
+
+        long availableSpace = Math.max(0L, outputCapacity - outputStored);
+
+        if (inputStored > 0 && availableSpace > 0) {
+            long transfer = Math.min(inputStored, availableSpace);
+
+            long accepted = output.addEnergy(transfer);
+
+            if (accepted > 0) {
+                long removed = input.removeEnergy(accepted);
+
+                if (removed > 0) {
+                    currentDrain = currentDrain > Long.MAX_VALUE - removed ? Long.MAX_VALUE : currentDrain + removed;
                 }
-            } else if (isActive) {
-                setActive(false);
             }
-            if (getOffsetTimer() % 20 == 0) {
-                drain = currentDrain / 20;
-                currentDrain = 0;
-            }
+        }
+        boolean shouldBeActive = inputStored > 0 && availableSpace > 0;
+
+        if (isActive != shouldBeActive) {
+            setActive(shouldBeActive);
+        }
+        if (getOffsetTimer() % 20 == 0) {
+            drain = currentDrain / 20L;
+            currentDrain = 0L;
         }
     }
 
@@ -132,6 +140,9 @@ public class TileEntityLargeTransformer extends MultiblockWithDisplayBase {
     }
 
     protected void setActive(boolean active) {
+        if (this.isActive == active) {
+            return;
+        }
         this.isActive = active;
         markDirty();
         if (!getWorld().isRemote) {
@@ -174,11 +185,23 @@ public class TileEntityLargeTransformer extends MultiblockWithDisplayBase {
 
     @Override
     protected void addDisplayText(List<ITextComponent> textList) {
-        if (this.isStructureFormed()) {
-            textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.input", input.getInputVoltage() / input.getInputAmperage(), input.getInputAmperage()));
-            textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.output", output.getOutputVoltage() / output.getOutputAmperage(), output.getOutputAmperage()));
-            textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.input_average", formatter.format(drain * 1.0 / (input.getInputVoltage() * 1.0 ))));
-            textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.output_average", formatter.format(drain * 1.0 / (output.getOutputVoltage() * 1.0))));
+        if (!isStructureFormed()) {
+            return;
         }
+        long inputVoltage = input.getInputVoltage();
+        long inputAmperage = input.getInputAmperage();
+        long outputVoltage = output.getOutputVoltage();
+        long outputAmperage = output.getOutputAmperage();
+
+        textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.input", inputAmperage > 0 ? inputVoltage / inputAmperage : 0L, inputAmperage));
+
+        textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.output", outputAmperage > 0 ? outputVoltage / outputAmperage : 0L, outputAmperage));
+
+        double inputAverage = inputVoltage > 0 ? (double) drain / inputVoltage : 0.0;
+        double outputAverage = outputVoltage > 0 ? (double) drain / outputVoltage : 0.0;
+
+        textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.input_average", formatter.format(inputAverage)));
+
+        textList.add(new TextComponentTranslation("gregtech.multiblock.large_transformer.output_average", formatter.format(outputAverage)));
     }
 }
